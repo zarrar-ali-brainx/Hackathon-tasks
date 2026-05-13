@@ -23,7 +23,9 @@ async function bootstrap() {
 
   const swaggerConfig = new DocumentBuilder()
     .setTitle('Hackathon API')
-    .setDescription('Starter REST API — Prisma (Postgres/MySQL) + optional MongoDB')
+    .setDescription(
+      'Starter REST API — optional Prisma/MongoDB. Includes Brief → Jira (in-memory sessions + OpenAI).',
+    )
     .setVersion('1.0')
     .build();
   const document = SwaggerModule.createDocument(app, swaggerConfig);
