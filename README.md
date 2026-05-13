@@ -2,6 +2,8 @@
 
 Fast starter for hackathons: **NestJS + Prisma (PostgreSQL / MySQL)** backend and **Vite + React + Tailwind** frontend. Optional **MongoDB (Mongoose)** lives in a separate module for experiments—**Prisma remains the default** for relational data.
 
+This repo also ships an **AI-powered Client Brief → Jira-style breakdown** flow: paste or upload requirements, answer clarifying questions in batches, review structured output, then export **DOCX** or **PDF**. Session data is **in-memory** (no DB required for that feature). See [Brief → Jira](#brief--jira-requirements-to-tickets) below.
+
 ## Quick setup
 
 ```bash
@@ -12,6 +14,8 @@ cp frontend/.env.example frontend/.env
 cd backend && npm install && npx prisma generate
 cd ../frontend && npm install
 ```
+
+**Brief-only (no Postgres):** set `ENABLE_PRISMA=false` and `OPENAI_API_KEY` in `backend/.env`. You can skip creating a database and `npm run prisma:migrate` below.
 
 **PostgreSQL:** create the empty database **before** migrations or `start:dev` (otherwise Prisma shows **P1003** “Database does not exist”):
 
@@ -50,6 +54,65 @@ cd frontend && npm run dev
 | API      | http://localhost:3000    |
 | Swagger  | http://localhost:3000/api/docs |
 | Health   | http://localhost:3000/health   |
+| Brief UI | http://localhost:5173/brief  |
+
+---
+
+## Brief → Jira: requirements to tickets
+
+End-to-end flow: **input** → **parse + ambiguity (OpenAI)** → **clarification rounds** (batch submit) → **review** → **Jira tree** → **export DOCX/PDF**.
+
+### Backend modules (`backend/src/modules/brief/`)
+
+| Area | Role |
+| ---- | ---- |
+| `input` | `POST /input/upload` — JSON `{ "text" }` and/or multipart `file` (`.txt`, `.pdf`, `.docx`); normalizes text; creates session |
+| `session` | In-memory `Map` of sessions (`RequirementSession`) |
+| `llm` | OpenAI: parse, ambiguity + **confidence**, refine, Jira JSON; dedupe / caps for repeated questions |
+| `workflow` | `POST /session/:id/process`, `POST /session/:id/answers`, `GET /session/:id/final`, exports |
+
+### API (Brief)
+
+| Method | Path | Description |
+| ------ | ---- | ----------- |
+| `POST` | `/input/upload` | Body JSON or multipart; returns `sessionId`, `normalizedText` |
+| `GET` | `/session/:id` | Session snapshot (UI hydration) |
+| `POST` | `/session/:id/process` | Parse + ambiguity detection |
+| `POST` | `/session/:id/answer` | Single answer (legacy; UI uses batch) |
+| `POST` | `/session/:id/answers` | **All** answers for the current question round; one refine + ambiguity pass |
+| `GET` | `/session/:id/final` | Generate Jira tree when status is `ready` |
+| `GET` | `/session/:id/export-docx` | Download DOCX (after `/final`) |
+| `GET` | `/session/:id/export-pdf` | Download PDF (after `/final`) |
+
+Swagger: **http://localhost:3000/api/docs** (tags **input**, **session**).
+
+### Environment (Brief + optional DB skip)
+
+Copy variables from `backend/.env.example`. Besides `OPENAI_API_KEY` / `OPENAI_MODEL`:
+
+| Variable | Description |
+| -------- | ----------- |
+| `ENABLE_PRISMA` | Set to `false` to run **without** Postgres for local brief-only work (skips Prisma + sample `User` module). Default `true`. |
+| `AMBIGUITY_CONFIDENCE_CLEAR_THRESHOLD` | `0`–`1`. If the model’s `overall_confidence` is **≥** this, no new questions are returned for that pass (default `0.78`). |
+| `AMBIGUITY_MAX_QUESTIONS_PER_ROUND` | Max clarifying questions after dedupe (default `6`). |
+| `AMBIGUITY_PRIOR_DEDUPE_SIMILARITY` | `0`–`1`; stricter = drop questions similar to already-asked titles (default `0.62`). |
+
+### Frontend routes
+
+| Path | Page |
+| ---- | ---- |
+| `/brief` | Paste / upload brief |
+| `/brief/:sessionId/clarify` | Answer all questions in a round, then **Submit all** |
+| `/brief/:sessionId/review` | Structured summary |
+| `/brief/:sessionId/jira` | Collapsible Jira tree; **Export DOCX** / **Export PDF** |
+
+API client helpers: `frontend/src/services/briefApi.ts` (blob exports parse JSON errors from failed responses).
+
+### Notes
+
+- **PDF upload** uses text extraction (`pdf-parse`); scanned/image-only PDFs may return empty text.  
+- **PDF export** uses `pdfkit` (CommonJS import in `brief-pdf.builder.ts`).  
+- Restarting the API **clears** in-memory sessions.
 
 ---
 
@@ -60,7 +123,8 @@ cd frontend && npm run dev
 - **Global `ValidationPipe`** with `class-validator` / `class-transformer`  
 - **Swagger** at **`/api/docs`**  
 - **`GET /health`**  
-- **Prisma** (default): PostgreSQL or MySQL, sample `User` model, `PrismaModule` + `UserModule`  
+- **Prisma** (optional when `ENABLE_PRISMA=false`): PostgreSQL or MySQL, sample `User` model, `PrismaModule` + `UserModule`  
+- **Brief → Jira**: in-memory sessions + OpenAI (`src/modules/brief/`)  
 - **Optional MongoDB**: `ENABLE_MONGODB=true` loads `MongooseConnectionModule` (see below)
 
 ### Run backend
@@ -86,10 +150,15 @@ Copy from `backend/.env.example`. Important variables:
 | Variable          | Description |
 | ----------------- | ----------- |
 | `PORT`            | HTTP port (default `3000`) |
-| `DATABASE_URL`    | Prisma connection string (Postgres or MySQL) |
+| `ENABLE_PRISMA`   | `false` to skip Prisma + `UserModule` (brief-only local dev; no `DATABASE_URL` needed) |
+| `DATABASE_URL`    | Prisma connection string when Prisma is enabled |
 | `CORS_ORIGIN`     | Comma-separated allowed origins (default `http://localhost:5173`) |
+| `OPENAI_API_KEY`  | Required for Brief → Jira LLM calls |
+| `OPENAI_MODEL`    | e.g. `gpt-4.1-mini` (see `.env.example`) |
 | `ENABLE_MONGODB`  | `true` to connect Mongoose (optional) |
 | `MONGODB_URI`     | Mongo connection string when Mongo is enabled |
+
+Ambiguity tuning variables are listed in the [Brief → Jira](#brief--jira-requirements-to-tickets) section.
 
 ---
 
@@ -155,7 +224,7 @@ REST **`/users`** in this template uses **Prisma only**. Use the Mongoose schema
 
 ## Swagger
 
-With the API running, open **http://localhost:3000/api/docs**. Try **`GET /health`** and **`POST /users`** (JSON body: `{ "name": "...", "email": "..." }`).
+With the API running, open **http://localhost:3000/api/docs**. Try **`GET /health`**, **`POST /users`** when Prisma is enabled (JSON body: `{ "name": "...", "email": "..." }`), and the **input** / **session** Brief routes when `OPENAI_API_KEY` is set.
 
 ---
 
@@ -166,7 +235,7 @@ With the API running, open **http://localhost:3000/api/docs**. Try **`GET /healt
 - React Router (`src/routes/`)  
 - Central Axios client: `src/services/api.ts`  
 - TanStack Query: `src/main.tsx` + example `src/hooks/useHealth.ts`  
-- Pages: **Home**, **API test** (`GET /health`)
+- Pages: **Home**, **API test** (`GET /health`), **Brief → Jira** (`/brief` …)
 
 ### Run frontend
 
@@ -199,7 +268,13 @@ VITE_API_URL=http://localhost:3000
     /database
       /prisma
       /mongoose
-    /modules/user
+    /modules
+      /brief
+        /input
+        /session
+        /llm
+        /workflow
+      /user
     main.ts
     app.module.ts
 
@@ -210,8 +285,10 @@ VITE_API_URL=http://localhost:3000
     /hooks
     /layouts
     /pages
+      /brief
     /routes
     /services
+      briefApi.ts
 ```
 
 ---
