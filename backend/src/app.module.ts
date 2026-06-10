@@ -8,6 +8,8 @@ import { PrismaModule } from './database/prisma/prisma.module';
 import { UserModule } from './modules/user/user.module';
 import { MongooseConnectionModule } from './database/mongoose/mongoose-connection.module';
 
+const enableDatabase = process.env.ENABLE_DATABASE === 'true';
+const optionalDatabase = enableDatabase ? [PrismaModule, UserModule] : [];
 const optionalMongo =
   process.env.ENABLE_MONGODB === 'true'
     ? [MongooseConnectionModule]
@@ -23,10 +25,9 @@ const envCandidates = [join(backendRoot, '.env'), join(backendRoot, '.ENV'), '.e
       load: [configuration],
       envFilePath: envCandidates.filter((p) => p === '.env' || existsSync(p)),
     }),
-    PrismaModule,
+    ...optionalDatabase,
     ...optionalMongo,
     HealthModule,
-    UserModule,
   ],
 })
 export class AppModule {}

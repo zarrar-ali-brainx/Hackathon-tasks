@@ -10,6 +10,7 @@ export class HealthController {
     return {
       status: 'ok',
       timestamp: new Date().toISOString(),
+      database: process.env.ENABLE_DATABASE === 'true' ? 'enabled' : 'disabled',
     };
   }
 }

@@ -13,7 +13,9 @@ cd backend && npm install && npx prisma generate
 cd ../frontend && npm install
 ```
 
-**PostgreSQL:** create the empty database **before** migrations or `start:dev` (otherwise Prisma shows **P1003** “Database does not exist”):
+**No database yet?** Leave **`ENABLE_DATABASE=false`** (default in `.env.example`) and run `npm run start:dev` — **`/health`** and the frontend API test page work without Postgres.
+
+**When you want SQL:** set **`ENABLE_DATABASE=true`**, create the empty database **before** migrations or `start:dev` (otherwise Prisma shows **P1003** “Database does not exist”):
 
 ```bash
 # Option A — CLI (same user as in DATABASE_URL, often your macOS user for local Postgres):
@@ -86,7 +88,8 @@ Copy from `backend/.env.example`. Important variables:
 | Variable          | Description |
 | ----------------- | ----------- |
 | `PORT`            | HTTP port (default `3000`) |
-| `DATABASE_URL`    | Prisma connection string (Postgres or MySQL) |
+| `ENABLE_DATABASE` | `true` to load Prisma + `/users` (default `false` for quick start) |
+| `DATABASE_URL`    | Prisma connection string when `ENABLE_DATABASE=true` |
 | `CORS_ORIGIN`     | Comma-separated allowed origins (default `http://localhost:5173`) |
 | `ENABLE_MONGODB`  | `true` to connect Mongoose (optional) |
 | `MONGODB_URI`     | Mongo connection string when Mongo is enabled |

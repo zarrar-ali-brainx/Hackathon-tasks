@@ -1,5 +1,5 @@
 import './load-env';
-import { ValidationPipe } from '@nestjs/common';
+import { Logger, ValidationPipe } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
@@ -31,6 +31,11 @@ async function bootstrap() {
 
   const port = process.env.PORT ?? 3000;
   await app.listen(port);
+
+  const logger = new Logger('Bootstrap');
+  if (process.env.ENABLE_DATABASE !== 'true') {
+    logger.log('Database disabled (ENABLE_DATABASE=false). /health works; /users requires DB.');
+  }
 }
 
 bootstrap();
