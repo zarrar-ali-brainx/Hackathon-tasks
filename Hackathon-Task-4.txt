@@ -1,0 +1,2011 @@
+╭─── Claude Code v2.1.195 ─────────────────────────────────────────────────────╮
+│                                            │ Tips for getting started        │
+│              Welcome back Ali!             │ Run /init to create a CLAUDE.m… │
+│                                            │ ─────────────────────────────── │
+│                   ▐▛███▜▌                  │ What's new                      │
+│                  ▝▜█████▛▘                 │ Added `CLAUDE_CODE_DISABLE_MOU… │
+│                    ▘▘ ▝▝                   │ Fixed hook matchers with hyphe… │
+│                                            │ Fixed voice dictation on macOS… │
+│   claude-sonnet-5 · Claude Team · BrainX   │ /release-notes for more         │
+│    ~/BrainxTechnologies/Hackathon Tasks    │                                 │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+ ▎ Extended: Fable 5 is included in your weekly limit
+ ▎ Through July 12, you can use up to 50% of your weekly usage limit on Fable 5. If you hit your limit, you can continue on Fable 5 with usage credits. Fable 5 draws down usage faster than Opus 4.8. Run /model and select Fable to use it. Learn more
+
+❯ The problem: People let tabs pile up because sometimes they cant decide that  
+  its safe to close or sometimes due to laziness and tabs pile up until it      
+  becomes difficut to find any specific tab and browser also work slow          
+                                                                                
+                                                                                
+  Solution: we need to create a browser extension Tab hoarder cleanup assistant 
+  which will check tabs in our browser, if there are any stale tabs, or         
+  duplicate or irrelevant, give them scores and then suggest a batch of tabs to 
+  close after some specific time, we should be able to set that time in         
+  extension                                                                     
+                                                                                
+  Rules/functional requirements:                                                
+  It suggests — it never auto-closes. The user reviews, deselects, and          
+  confirms.                                                                     
+  Every suggested tab shows a one-line reason.                                  
+  Provide an undo after cleanup.                                                
+  Some tabs must never be suggested, even if idle.                              
+                                                                                
+  Non functional requirements:                                                  
+  Performance: scoring 40+ tabs should feel instant without any lag             
+  Reliability/safety: undo must work even if popup is closed                    
+  Usability: review flow should take seconds like select all option or any      
+  other good user experience                                                    
+                                                                                
+  Tabs that should not be suggested can be:                                     
+  1: Pinned tabs: User explicitly pinned them to keep them always.              
+  2: Tab currently playing audio/video: user maybe listening to some song or    
+  video podcast and have not interacted with tab in a while                     
+  3: The active tab / currently focused tab                                     
+  4: Tabs in the middle of a file upload/download                               
+  5: Tabs with unsaved form input: user can lost his work                       
+  6: Tabs the user just opened (< a few minutes old): "Staleness" scoring       
+  shouldn't fire on something brand new, it should also be a specific time like 
+  some hours to deal a tab as stale tab                                         
+                                                                                
+                                                                                
+                                                                                
+  Some edge cases to handle:                                                    
+  Duplicate detection false positives: same base url but different page or tab  
+  or scroll state                                                               
+  Last-window tab:                                                              
+  if batch gives all the tabs, and last tab also close the browser window will  
+  close, we should not do this show a clear indication to user before doing     
+  this, also in this case how the user will be able to undo this on opening the 
+  browser again                                                                 
+  Incognito windows:                                                            
+  I think we will need permission for extension to access tabs in incognito     
+  Multiple windows:                                                             
+  if miultiple windows are open, this should also be stated clearly that tab is 
+  from that specific window                                                     
+  undo:                                                                         
+  where will we show undo option, and when will it expire, i think it should be 
+  1 min                                                                         
+  how will we know when a tab is opened, i think chrome does not tell us this   
+  we have to store the time in that tab local storage and we will be needing    
+  permission for that                                                           
+                                                                                
+  Approach:                                                                     
+  I dont have much experience working on extensions, suggest approaches like    
+  how will we get permission to store time and score                            
+  what will be the scoring logic                                                
+  before closing snapshot the closed tabs' URLs                                 
+                                                                                
+  these are my requirements and edge cases, analyze these and create a plan to  
+  create this extension, plan should be in phases, and also create a PRD        
+  document for this which will be the source of truth and includes what         
+  approach we are using how are we handling cases, and any change in            
+  implementation should also reflect in PRD documeny                            
+
+⏺ Explore(Explore repo for existing extension code)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I'll wait for the exploration agent to finish before designing the plan.
+
+  Read 1 file, ran 6 shell commands (ctrl+o to expand)
+
+⏺ Agent "Explore repo for existing extension code" finished · 1m 9s
+
+⏺ Good — the exploration confirms this is greenfield for the tab-hoarder feature
+  (currently on Task4/tab-cleanup-extension, which is clean/identical to main).
+  There's a sibling extension ("Focus Mode Activator") on a different branch
+  (Task3-chrome-extension) built with Vite + CRXJS + React + TypeScript +
+  Zustand + Zod + Vitest — a proven pattern from your own team I can reuse
+  rather than inventing new tooling.
+
+  Before I finalize the plan, a few real trade-offs need your call:
+
+⏺ User answered Claude's questions:
+  ⎿  · What tech stack should the extension use? → Vite + CRXJS + React + TS 
+     (Recommended)
+     · Should incognito tab support be built in v1 or deferred? → Include in v1
+     · Should v1 detect 'unsaved form input' as a never-suggest rule? It needs a
+     content script on every page (broad host permission like <all_urls>), 
+     which is a bigger permission ask at install time. → Skip for v1, rely on 
+     other signals
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Plan(Design Tab Hoarder extension implementation plan)
+  ⎿  Backgrounded agent (↓ to manage · ctrl+o to expand)
+
+⏺ I've kicked off a design agent to work out the detailed technical plan. I'll
+  let you know as soon as it's done — this will take a few minutes.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Waiting on the design agent to finish — I'll follow up as soon as it reports
+  back.
+
+⏺ Agent "Design Tab Hoarder extension implementation plan" finished · 6m 22s
+
+⏺ The design is solid and addresses every edge case you raised. Writing the
+  final plan now.
+
+⏺ Updated plan
+  ⎿  /plan to preview  ⎿  Error: The user doesn't want to proceed with this tool use. The tool use 
+     was rejected (eg. if it was a file edit, the new_string was NOT written to 
+     the file). The user provided the following reason for the rejection:  
+     create the prd file in directory
+
+⏺ User answered Claude's questions:
+  ⎿  · While plan mode is active I can only edit the plan file itself, not other
+     project files — I can't create the actual PRD.md in the repo until you 
+     approve the plan. Where should the PRD.md live once I do? → Repo root 
+     PRD.md
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ Updated plan
+  ⎿  /plan to preview
+
+⏺ PRD will be created at the repo root as the first step. Requesting approval
+  now.
+
+⏺ User approved Claude's plan
+  ⎿  Plan saved to: ~/.claude/plans/the-problem-people-let-zany-hearth.md · 
+     /plan to edit
+     Tab Hoarder Cleanup Assistant — Chrome Extension
+
+     Context
+
+     Tabs pile up because users can't tell which are safe to close, or simply
+     out of laziness — until the browser slows down and any specific tab becomes
+     hard to find. We're building a Manifest V3 Chrome extension that scores
+     open tabs (idle time, duplicates), lets the user configure a staleness
+     threshold, and surfaces a reviewable batch of close suggestions. It never
+     auto-closes anything — the user always reviews, deselects, and confirms —
+     and every closure is undoable, even if the popup has been closed in the
+     meantime.
+
+     We're on branch Task4/tab-cleanup-extension (clean, identical to main —
+     generic NestJS/Prisma + Vite/React template, unrelated to this feature). A
+     sibling extension ("Focus Mode Activator") exists on a different branch
+     (Task3-chrome-extension, commit 9d836dc) built with Vite +
+     @crxjs/vite-plugin + React 19 + TS 5.8 + Tailwind 4 + Zustand 5 + Zod 3 +
+     Vitest 3. We reuse that exact stack and its conventions (typed MessageBus,
+     Zod-validated StorageService with corruption-backup fallback,
+     one-repo-per-storage-key, pure-function business logic tested with Vitest)
+     for consistency with the team's existing work. Note: extension/ currently
+     exists on disk in this branch's working tree only as stray gitignored
+     dist//node_modules leftovers from that other branch — these must be deleted
+     before scaffolding fresh tracked source.
+
+     Decisions locked in with the user:
+     - Stack: Vite + CRXJS + React + TypeScript + Zustand + Zod + Tailwind +
+     Vitest (mirrors sibling extension).
+     - Incognito support: included in v1.
+     - "Unsaved form input" never-suggest rule: skipped in v1 (would require a
+     content script + <all_urls> host permission — too big a permission ask for
+     a hackathon v1). Documented as a known gap; pinning is the workaround.
+     Upload-in-progress detection is similarly not implementable without a
+     content script, so it's also a documented gap. Download-in-progress
+     detection is best-effort (matched via chrome.downloads referrer/URL, since
+     DownloadItem has no tabId).
+
+     A PRD.md capturing this design is the source of truth and must be created
+     first, then kept in sync with any implementation changes.
+
+     ---
+     Data Model (chrome.storage.local, keys prefixed thc:)
+
+     // schemas/tabs.ts — one record per live tab, keyed by String(tabId)
+     tabRecordSchema = {
+       tabId, windowId, url, title, pinned, audible, incognito,
+       firstSeenAt: datetime,       // our own tracked "opened at" — Chrome 
+     doesn't expose this
+       lastActivatedAt: datetime,   // last time this tab was the active tab — 
+     idle time is measured from here
+       ageUnknown: boolean,         // true when reconciled from a live query 
+     with no onCreated ever seen
+     }
+
+     // schemas/settings.ts
+     settingsSchema = {
+       idleThresholdMs: default 3 days,
+       minTabAgeMs: default 10 min,        // grace period — never scored, never
+     grouped as a duplicate, below this age
+       undoWindowMs: default 60_000, min 60_000 (clamped — chrome.alarms
+     granularity floor),
+       duplicateDetectionEnabled: default true,
+       badgeEnabled: default true,
+     }
+
+     // schemas/undo.ts
+     undoSnapshotSchema = {
+       snapshotId, createdAt, expiresAt,
+       closedTabs: [{ tabId, windowId, url, title, index, pinned, incognito }],
+       closedWindowIds: [],   // windows that became empty and closed as a side 
+     effect
+       notificationId,
+     }
+
+     Scoring output (TabSuggestion, Reason, etc.) is plain TS, not Zod — it's
+     ephemeral, never persisted or serialized across a boundary.
+
+     ---
+     Scoring Engine (extension/src/scoring/) — pure functions, no chrome.* calls
+
+     Hard-exclude filter, applied before scoring (fixed order):
+     1. tab.pinned === true
+     2. tab.audible === true
+     3. tab.active === true (per window — one active tab per window is always
+     excluded)
+     4. Tab ID present in the best-effort in-progress-downloads set
+     5. now - record.firstSeenAt < settings.minTabAgeMs — grace period; these
+     tabs are also removed from the duplicate-detection pool entirely, not just
+     from scoring
+
+     Idle scoring — measured from lastActivatedAt (time since last focused, not
+     since opened):
+     idleMs < idleThresholdMs         → 0
+     idleMs >= idleThresholdMs        → 50 + 50 * min(1, (idleMs - threshold) /
+     threshold)   // 50 at threshold, saturates to 100 at 2x threshold
+     Reconciled tabs with unknown age get firstSeenAt = now, so they naturally
+     score 0 until real elapsed time accrues — no special-case needed.
+
+     Duplicate detection — exact-match only, no fuzzy matching, to avoid the
+     false-positive edge case called out:
+     normalizeUrl(url) = same scheme + host + path + query, with only the
+     #fragment stripped
+     So ?id=1#scrollA and ?id=1#scrollB correctly group as duplicates; ?q=cats
+     vs ?q=dogs correctly do not. Invalid/non-http(s) URLs are never grouped.
+     Grouping runs over all age-eligible tabs (including pinned/active ones, so
+     they can be the canonical "kept" tab a duplicate is labeled against);
+     within a group, the tab with the most recent lastActivatedAt is canonical
+     and never itself gets a duplicate score. Every other member gets a flat +40
+     duplicate score and a duplicateOf reference.
+
+     Reason text: e.g. "Idle 3d", "Duplicate of tab \"Article Title\"", or
+     combined "Idle 3d · Duplicate of 2 other tabs" — joins all applicable
+     reason labels.
+
+     Orchestrator scoreAllTabs(input): join live tabs with stored records →
+     build duplicate groups → apply hard-exclude → score eligible tabs → drop
+     score-0 tabs → sort desc. O(n log n), sub-millisecond for 40–100 tabs —
+     comfortably meets the "instant, no lag" requirement with no memoization
+     needed.
+
+     Fully unit-tested with Vitest (tests/scoring.test.ts): hard-exclude
+     precedence, grace-period exemption from both scoring and duplicate
+     grouping, idle bucket boundaries, URL normalization edge cases, duplicate
+     canonical selection.
+
+     ---
+     Background Service Worker (extension/src/background/)
+
+     - TabTracker.ts — chrome.tabs.onCreated/onActivated/onUpdated/onRemoved
+     listeners maintain the TabRecordMap. onUpdated patches mutable fields only;
+     never touches firstSeenAt/lastActivatedAt (in-page navigation isn't a new
+     tab).
+     - reconcile.ts — reconcileTabs(), idempotent, called at top-level module
+     scope and in onInstalled/onStartup (MV3 service workers can be
+     evicted/respawned anytime — only top-level code is guaranteed to run every
+     time). Adds untracked live tabs with ageUnknown: true, prunes dead entries.
+     - DownloadTracker.ts — in-memory set of tabIds currently downloading,
+     matched via chrome.downloads.onCreated's referrer/url against open tab URLs
+     (best-effort, documented gap: no tabId field exists on DownloadItem).
+     - badge.ts — periodic (chrome.alarms, 1 min) badge recompute showing
+     suggestion count; an active undo's badge takes precedence.
+     - undo.ts — snapshot/restore/expiry (below).
+     - Message API (GET_SUGGESTIONS, CHECK_CLOSE_IMPACT, CONFIRM_CLEANUP,
+     UNDO_CLEANUP, GET_UNDO_STATE, GET_SETTINGS/SAVE_SETTINGS,
+     GET_INCOGNITO_INFO) via a typed MessageBus, mirroring the sibling
+     extension's pattern. GET_SUGGESTIONS always reconciles + re-queries fresh,
+     so the popup never sees stale data even after a service-worker eviction.
+
+     ---
+     Undo System — the key reliability requirement
+
+     1. Confirm: popup calls CHECK_CLOSE_IMPACT first; if any window would close
+     entirely, shows a blocking LastWindowWarningModal (severity-scaled copy:
+     "will also close Window 2" vs. "will close your only open window, which
+     will exit Chrome") requiring explicit acknowledgement. The background
+     handler independently re-derives impact and rejects unacknowledged
+     full-browser-closing requests — not a client-only gate.
+     2. Close: snapshot {tabId, windowId, url, title, index, pinned, incognito}
+     per tab into thc:undo (persisted in chrome.storage.local, not memory — this
+     is what makes undo survive a closed popup or a killed service worker),
+     then chrome.tabs.remove(tabIds).
+     3. Surfacing undo (three independent channels, so it works regardless of
+     popup state):
+       - chrome.notifications with an "Undo" action button — works even with the
+     popup fully closed.
+       - Toolbar badge (amber, tab count) — visible regardless of popup state.
+       - Popup banner — reads GET_UNDO_STATE fresh on every mount, so it
+     correctly reappears from storage even if the popup wasn't open at close
+     time.
+     4. Expiry: chrome.alarms one-shot timer, default 60s, schema-clamped to a 
+     60s floor (Chrome's alarm granularity can't reliably go lower). On fire:
+     clear snapshot, badge, notification — no restore, this is the normal path.
+     5. Restore: group closed tabs by original windowId; if
+     chrome.windows.get(windowId) succeeds, recreate tabs into it in original
+     order; if it throws (the last-window-closes case), fall back to
+     chrome.windows.create() + chrome.tabs.create for the rest.
+     6. Browser-restart case: chrome.runtime.onStartup checks for an unexpired
+     snapshot and can re-surface a notification. Documented honestly in the PRD:
+     wall-clock expiry keeps advancing while Chrome is closed, so a
+     same-session undo window will often have already lapsed by relaunch — the
+     pre-close warning modal is the real safeguard against last-window closure,
+     not the post-hoc restore.
+     7. v1 tracks one pending undo at a time; confirming a new cleanup while one
+     is pending discards the older snapshot (UI should discourage this in
+     practice, not just document it).
+
+     ---
+     Popup UI (extension/src/popup/)
+
+     Opt-out model: suggestions are pre-selected by default — the common case
+     ("close everything suggested") is one click, satisfying the "review flow
+     should take seconds" requirement. Grouped by window (labeled "Current
+     Window" / "Window 2" / "Incognito Window", never raw window IDs), each
+     group has select-all/none, plus a global select-all/none in the sticky
+     ConfirmBar. Zustand store holds suggestions, the selected-tabId Set, and
+     undo/modal state — justified here (unlike the sibling's simpler useState
+     popup) because selection state is genuinely shared across
+     WindowGroup/TabRow/ConfirmBar. IncognitoNotice informs the user when
+     incognito windows exist but the extension isn't allowed to see them, with a
+     deep link to chrome://extensions.
+
+     Options Page (extension/src/options/)
+
+     Idle threshold (hours/days), grace period (minutes), undo duration
+     (seconds, floor 60s), duplicate-detection toggle, and a read-only
+     incognito-access status pill with a deep link (Chrome requires the user to
+     flip "Allow in Incognito" manually — no API to request it).
+
+     ---
+     File Layout (mirrors sibling extension's conventions, thc: key prefix 
+     instead of fma:)
+
+     extension/
+       manifest.config.ts, package.json, vite.config.ts, vitest.config.ts,
+     tsconfig.json
+       public/icon.svg
+       src/
+         background/{index,TabTracker,DownloadTracker,reconcile,badge,undo}.ts
+         scoring/{types,normalizeUrl,hardExclude,duplicateGroups,idleScore,reaso
+     ns,scoreAllTabs}.ts
+         messaging/{MessageBus,types}.ts
+
+     storage/{StorageService,TabRepository,SettingsRepository,UndoRepository}.ts
+       # StorageService ported from sibling
+         schemas/{tabs,settings,undo}.ts
+         popup/{index.html,main.tsx,PopupApp.tsx,store/usePopupStore.ts,componen
+     ts/*.tsx}
+         options/{index.html,main.tsx,OptionsApp.tsx}
+         shared/{constants,time}.ts
+         styles/index.css
+       tests/{scoring,normalizeUrl,undo}.test.ts
+     PRD.md   (repo root, alongside README.md — source of truth, updated
+     alongside implementation)
+
+     ---
+     Manifest Permissions
+
+     permissions: ['storage', 'alarms', 'tabs', 'notifications', 'downloads'],
+     incognito: 'spanning'. No host permissions / <all_urls> — deliberately
+     narrower than the sibling extension since v1 has no content script.
+
+     ┌────────────────┬────────────────────────────────────────────────────────┐
+     │   Permission   │                          Why                           │
+     ├────────────────┼────────────────────────────────────────────────────────┤
+     │ storage        │ Persist tab metadata, settings, undo snapshot so state │
+     │                │  survives popup close / SW eviction                    │
+     ├────────────────┼────────────────────────────────────────────────────────┤
+     │ alarms         │ Badge refresh + undo-expiry timers that must survive   │
+     │                │ SW eviction (setTimeout can't)                         │
+     ├────────────────┼────────────────────────────────────────────────────────┤
+     │ tabs           │ Read url/title/pinned/audible/active/windowId for      │
+     │                │ scoring; tabs.remove/tabs.create for cleanup & undo    │
+     ├────────────────┼────────────────────────────────────────────────────────┤
+     │ notifications  │ "Undo" action-button notification works even with      │
+     │                │ popup closed                                           │
+     ├────────────────┼────────────────────────────────────────────────────────┤
+     │ downloads      │ Best-effort in-progress-download exclusion             │
+     ├────────────────┼────────────────────────────────────────────────────────┤
+     │ incognito:     │ Lets the shared background SW see incognito tabs (user │
+     │ spanning       │  must still separately enable "Allow in Incognito")    │
+     └────────────────┴────────────────────────────────────────────────────────┘
+
+     ---
+     Build Phases
+
+     1. PRD + scaffold: write PRD.md at repo root, alongside README.md (full
+     design doc: problem, solution, scoring logic, exclude rules, undo design,
+     permissions justification, known v1 gaps, edge-case handling — everything
+     above in narrative form) — this is the very first file created; delete
+     stray leftover extension/dist/node_modules; scaffold
+     Vite+CRXJS+React+TS+Tailwind+Zustand+Zod+Vitest project, manifest with
+     permissions. Milestone: loads unpacked, blank popup renders, SW registers
+     cleanly.
+     2. Tab tracking: schemas/tabs.ts, StorageService (ported), TabRepository,
+     TabTracker, reconcile. Milestone: temporary badge shows live tab count,
+     persists correctly across a forced SW restart (verify via DevTools storage
+     inspection).
+     3. Scoring engine + tests: all scoring/* pure functions +
+     tests/scoring.test.ts covering every edge case above. Milestone: npm run 
+     test green, no UI yet.
+     4. Popup UI (non-destructive): suggestion list wired to real data, window
+     grouping, select-all/none, reason strings. "Clean Up" button stubbed (logs
+     only — no tabs.remove yet) so nothing destructive exists before undo lands.
+     5. Undo system: wire CONFIRM_CLEANUP for real, snapshot/restore/expiry,
+     notifications + badge, UndoBanner. Milestone: close a batch, undo via
+     notification button with popup closed, undo via reopened popup banner, undo
+     survives a manual SW restart.
+     6. Options page: settings CRUD wired into the scoring engine.
+     7. Incognito + last-window hardening: CHECK_CLOSE_IMPACT +
+     LastWindowWarningModal, incognito detection + IncognitoNotice,
+     DownloadTracker wiring.
+     8. Manual test matrix + polish + PRD sync: run the full matrix below,
+     visual polish, update PRD.md to reflect final implementation.
+
+     Manual test matrix: 40+ tab perf check; pinned/audible/active tabs never
+     suggested; grace-period tab never suggested even if a byte-identical
+     duplicate; true duplicate (hash-only diff) flagged, near-duplicate (query
+     diff) not flagged; multi-window grouping/labeling correct; last-window
+     warning fires correctly at both severities; undo via notification with
+     popup closed; undo via popup banner after reopening; undo survives forced
+     SW restart; undo expires cleanly at 60s; incognito toggle off → notice
+     shown + tabs invisible, toggle on → tabs visible/labeled/participate
+     normally; download-in-progress tab excluded until it completes.
+
+     ---
+     Known v1 Gaps (must be in PRD.md explicitly)
+
+     - No unsaved-form-input detection (no content script) — pinning is the
+     workaround.
+     - No upload-in-progress detection (same reason).
+     - Download-in-progress detection is best-effort only (referrer/URL
+     matching, no real tabId link).
+     - Post-browser-restart undo is honest-but-limited — wall-clock expiry keeps
+     ticking while Chrome is closed.
+     - Only one pending undo snapshot at a time.
+
+     ---
+     Verification
+
+     - npm run test in extension/ — scoring engine unit tests must pass
+     (hard-exclude order, idle buckets, URL normalization, duplicate canonical
+     selection).
+     - npm run build then load extension/dist unpacked in chrome://extensions
+     (Developer Mode) — walk the full manual test matrix above, including
+     opening 40+ real tabs to confirm the popup renders with no perceptible lag.
+     - Specifically verify undo reliability by closing the popup immediately
+     after confirming a cleanup, then restoring via the system notification
+     button — and separately by forcing the service worker to restart
+     (chrome://extensions → "service worker" → terminate) before restoring, to
+     prove state isn't memory-bound.
+
+     Critical Files
+
+     - extension/manifest.config.ts
+     - extension/src/scoring/scoreAllTabs.ts
+     - extension/src/background/index.ts, extension/src/background/undo.ts
+     - extension/src/schemas/tabs.ts, extension/src/schemas/undo.ts
+     - extension/src/storage/StorageService.ts
+     - PRD.md
+
+⏺ Write(PRD.md)
+  ⎿  Wrote 236 lines to PRD.md
+       1 # PRD: Tab Hoarder Cleanup Assistant
+       2 
+       3 **Status:** Living document — source of truth for this feature. 
+         Any change in implementation must be reflected here.
+       4 **Owner:** zarrar.ali@brainxtech.com
+       6 **Location in repo:** `extension/`
+       7 
+       8 ---
+       9 
+      10 ## 1. Problem
+     … +384 lines (ctrl+o to expand)
+
+⏺ PRD.md is written. Now cleaning up the stray leftover build artifacts before
+  scaffolding.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Confirmed untracked, only dist/ and node_modules/ — safe to remove.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Now scaffolding the extension project.
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Write(extension/package.json)
+  ⎿  Wrote 33 lines to extension/package.json
+       1 {
+       2   "name": "tab-hoarder-cleanup-assistant",
+       3   "private": true,
+       4   "version": "0.1.0",
+       5   "type": "module",
+       6   "scripts": {
+       7     "dev": "vite",
+       8     "build": "tsc && vite build",
+       9     "preview": "vite preview",
+      10     "test": "vitest run",
+     … +23 lines (ctrl+o to expand)
+
+⏺ Write(extension/manifest.config.ts)
+  ⎿  Wrote 23 lines to extension/manifest.config.ts
+       1 import { defineManifest } from '@crxjs/vite-plugin';
+       2 
+       4   manifest_version: 3,
+       5   name: 'Tab Hoarder Cleanup Assistant',
+       6   version: '0.1.0',
+       8     'Scores idle and duplicate tabs, suggests a batch to close, 
+         and lets you undo. Never closes anything without your confirmati
+         on.',
+         ownloads'],
+      10   action: {
+     … +15 lines (ctrl+o to expand)
+⏺ Write(extension/vite.config.ts)
+  ⎿  Wrote 19 lines to extension/vite.config.ts
+       1 import { defineConfig } from 'vite';
+       2 import react from '@vitejs/plugin-react';
+       3 import tailwindcss from '@tailwindcss/vite';
+       4 import { crx } from '@crxjs/vite-plugin';
+       5 import manifest from './manifest.config';
+       6 import path from 'node:path';
+       7 
+       8 export default defineConfig({
+       9   plugins: [react(), tailwindcss(), crx({ manifest })],
+      10   resolve: {
+     … +9 lines (ctrl+o to expand)
+
+⏺ Write(extension/vitest.config.ts)
+  ⎿  Wrote 14 lines to extension/vitest.config.ts
+       1 import { defineConfig } from 'vitest/config';
+       2 import path from 'node:path';
+       3 
+       4 export default defineConfig({
+       5   test: {
+       6     environment: 'node',
+       7     globals: true,
+       8   },
+       9   resolve: {
+      10     alias: {
+     … +4 lines (ctrl+o to expand)
+
+⏺ Write(extension/tsconfig.json)
+  ⎿  Wrote 25 lines to extension/tsconfig.json
+       1 {
+       2   "compilerOptions": {
+       3     "target": "ES2022",
+       4     "lib": ["ES2022", "DOM", "DOM.Iterable"],
+       5     "module": "ESNext",
+       6     "skipLibCheck": true,
+       7     "moduleResolution": "bundler",
+       8     "allowImportingTsExtensions": true,
+       9     "isolatedModules": true,
+      10     "moduleDetection": "force",
+     … +16 lines (ctrl+o to expand)
+
+⏺ Write(extension/.gitignore)
+  ⎿  Wrote 3 lines to extension/.gitignore
+      1 node_modules
+      2 dist
+      3 .DS_Store
+
+⏺ Write(extension/public/icon.svg)
+  ⎿  Wrote 8 lines to extension/public/icon.svg
+      1 <svg width="128" height="128" viewBox="0 0 128 128" xmlns="http:/
+      2   <rect width="128" height="128" rx="24" fill="#0f172a"/>
+      3   <rect x="20" y="30" width="88" height="20" rx="6" fill="#334155
+        "/>
+        "/>
+      5   <rect x="20" y="82" width="52" height="20" rx="6" fill="#f59e0b
+      6   <circle cx="96" cy="92" r="18" fill="#0f172a" stroke="#f59e0b" 
+        stroke-width="4"/>
+      7   <path d="M89 92h14M96 85v14" stroke="#f59e0b" stroke-width="4" 
+      8 </svg>
+     … +1 line (ctrl+o to expand)
+
+⏺ Write(extension/src/shared/constants.ts)
+  ⎿  Wrote 16 lines to extension/src/shared/constants.ts
+       1 export const STORAGE_KEYS = {
+       2   TABS: 'thc:tabs',
+       3   SETTINGS: 'thc:settings',
+       4   UNDO: 'thc:undo',
+       5 } as const;
+       6 
+       7 export const ALARM_NAMES = {
+       8   BADGE_REFRESH: 'thc:badge-refresh',
+       9   UNDO_EXPIRY: 'thc:undo-expiry',
+      10 } as const;
+     … +7 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/shared/time.ts)
+  ⎿  Wrote 35 lines to extension/src/shared/time.ts
+       1 const MINUTE = 60_000;
+       2 const HOUR = 60 * MINUTE;
+       3 const DAY = 24 * HOUR;
+       4 
+       5 /** Short, human-friendly duration label for reason text, e.g. "
+       6 export function formatIdleDuration(ms: number): string {
+       7   if (ms >= DAY) return `${Math.floor(ms / DAY)}d`;
+       8   if (ms >= HOUR) return `${Math.floor(ms / HOUR)}h`;
+       9   if (ms >= MINUTE) return `${Math.floor(ms / MINUTE)}m`;
+      10   return '<1m';
+     … +26 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/styles/index.css)
+  ⎿  Wrote 5 lines to extension/src/styles/index.css
+      1 @import 'tailwindcss';
+      2 
+      3 body {
+      4   @apply bg-slate-950 text-slate-100 antialiased;
+      5 }
+
+⏺ Now the schemas (Zod) that everything else builds on.
+
+⏺ Write(extension/src/schemas/tabs.ts)
+  ⎿  Wrote 22 lines to extension/src/schemas/tabs.ts
+       1 import { z } from 'zod';
+       2 
+       3 export const tabRecordSchema = z.object({
+       4   tabId: z.number().int(),
+       5   windowId: z.number().int(),
+       6   url: z.string(),
+       7   title: z.string().default(''),
+       8   pinned: z.boolean().default(false),
+       9   audible: z.boolean().default(false),
+      10   incognito: z.boolean().default(false),
+     … +17 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/schemas/settings.ts)
+  ⎿  Wrote 17 lines to extension/src/schemas/settings.ts
+       1 import { z } from 'zod';
+         UNDO_WINDOW_MS } from '@/shared/constants';
+       4 export const settingsSchema = z.object({
+       5   /** How long a tab must go unfocused before it's eligible to b
+       6   idleThresholdMs: z.number().int().positive().default(DEFAULT_I
+       7   /** Grace period: tabs younger than this are never scored and 
+       8   minTabAgeMs: z.number().int().nonnegative().default(DEFAULT_MI
+         N_TAB_AGE_MS),
+         up. Floored at MIN_UNDO_WINDOW_MS
+         t. */
+     … +15 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/schemas/undo.ts)
+  ⎿  Wrote 26 lines to extension/src/schemas/undo.ts
+       1 import { z } from 'zod';
+       2 
+       4   /** Original tab id — invalid immediately after close, kept on
+         ly for debugging/logging. */
+       5   tabId: z.number().int(),
+         window. */
+       7   windowId: z.number().int(),
+       8   url: z.string(),
+      10   /** Position within its window, so restore can rebuild the ori
+         ginal order. */
+     … +20 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/storage/StorageService.ts)
+  ⎿  Wrote 49 lines to extension/src/storage/StorageService.ts
+       1 import type { ZodSchema } from 'zod';
+       2 
+       3 async function storageGet<T>(key: string): Promise<T | undefined
+       4   const result = await chrome.storage.local.get(key);
+       5   return result[key] as T | undefined;
+       6 }
+       7 
+       8 async function storageSet(key: string, value: unknown): Promise<
+       9   await chrome.storage.local.set({ [key]: value });
+      10 }
+     … +46 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/storage/TabRepository.ts)
+  ⎿  Wrote 50 lines to extension/src/storage/TabRepository.ts
+       1 import { storageService } from '@/storage/StorageService';
+       2 import { tabRecordMapSchema, type TabRecord, type TabRecordMap }
+          from '@/schemas/tabs';
+       4 
+       5 class TabRepository {
+       6   async getAll(): Promise<TabRecordMap> {
+       7     return (await storageService.get(STORAGE_KEYS.TABS, tabRecor
+         dMapSchema)) ?? {};
+       9 
+      10   async setAll(records: TabRecordMap): Promise<void> {
+     … +45 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/storage/SettingsRepository.ts)
+  ⎿  Wrote 15 lines to extension/src/storage/SettingsRepository.ts
+       1 import { storageService } from '@/storage/StorageService';
+       2 import { settingsSchema, DEFAULT_SETTINGS, type Settings } from 
+         '@/schemas/settings';
+       4 
+       5 class SettingsRepository {
+       6   async get(): Promise<Settings> {
+       7     return (await storageService.get(STORAGE_KEYS.SETTINGS, sett
+         ingsSchema)) ?? DEFAULT_SETTINGS;
+       9 
+      10   async save(settings: Settings): Promise<void> {
+     … +8 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/storage/UndoRepository.ts)
+  ⎿  Wrote 19 lines to extension/src/storage/UndoRepository.ts
+       1 import { storageService } from '@/storage/StorageService';
+       2 import { undoSnapshotSchema, type UndoSnapshot } from '@/schemas
+         /undo';
+       4 
+       5 class UndoRepository {
+       6   async get(): Promise<UndoSnapshot | null> {
+       7     return storageService.get(STORAGE_KEYS.UNDO, undoSnapshotSch
+         ema);
+       9 
+      10   async save(snapshot: UndoSnapshot): Promise<void> {
+     … +12 lines (ctrl+o to expand)
+
+⏺ Now the messaging layer.
+
+⏺ Write(extension/src/messaging/types.ts)
+  ⎿  Wrote 37 lines to extension/src/messaging/types.ts
+       1 import type { Settings } from '@/schemas/settings';
+       2 import type { TabSuggestion } from '@/scoring/types';
+       3 
+       4 export type WindowGroupDTO = {
+       5   windowId: number;
+       6   incognito: boolean;
+       7   focused: boolean;
+       8   label: string;
+       9   tabs: TabSuggestion[];
+      10 };
+     … +31 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/messaging/MessageBus.ts)  ⎿  Wrote 28 lines to extension/src/messaging/MessageBus.ts
+       1 import type { Message, MessageResponse } from './types';
+       3 export async function sendMessage<T = unknown>(message: Message)
+         : Promise<MessageResponse<T>> {
+       4   return chrome.runtime.sendMessage(message) as Promise<MessageR
+       5 }
+       6 
+         ached (e.g. popup closed). */
+       8 export function broadcast(message: Message): void {
+       9   chrome.runtime.sendMessage(message).catch(() => {
+         or.
+     … +24 lines (ctrl+o to expand)
+
+⏺ Scaffold and data layer are done. Now the scoring engine — the most
+  load-bearing, fully-tested piece.
+
+⏺ Write(extension/src/scoring/types.ts)
+  ⎿  Wrote 33 lines to extension/src/scoring/types.ts
+       1 import type { TabRecord } from '@/schemas/tabs';
+       2 import type { Settings } from '@/schemas/settings';
+       3 
+       4 export type ReasonCode = 'idle' | 'duplicate';
+       5 export type Reason = { code: ReasonCode; label: string };
+       6 
+       7 export type TabSuggestion = {
+       8   tabId: number;
+       9   windowId: number;
+      10   title: string;
+     … +24 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/scoring/normalizeUrl.ts)
+  ⎿  Wrote 18 lines to extension/src/scoring/normalizeUrl.ts
+       1 /**
+         nly the #fragment stripped.
+       3  *
+         e base URL, different scroll
+       5  * position" (should be flagged) distinct from "same base URL, d
+       6  * flagged). Returns null for URLs that can't be parsed (e.g. ch
+         rome://, about:blank), which are
+       8  */
+       9 export function normalizeUrl(rawUrl: string | undefined | null):
+      10   if (!rawUrl) return null;
+     … +13 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/scoring/idleScore.ts)
+  ⎿  Wrote 9 lines to extension/src/scoring/idleScore.ts
+      1 /**
+      2  * 0 below the idle threshold; 50 right at the threshold, saturat
+        ing to 100 at 2x the threshold.
+         creation, by the caller.
+      4  */
+      5 export function scoreIdle(idleMs: number, idleThresholdMs: number
+        ): number {
+      6   if (idleMs < idleThresholdMs) return 0;
+      8   return Math.min(100, 50 + 50 * overshoot);
+      9 }
+     … +2 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/scoring/hardExclude.ts)
+  ⎿  Wrote 30 lines to extension/src/scoring/hardExclude.ts
+       1 import type { TabRecord } from '@/schemas/tabs';
+       2 import type { Settings } from '@/schemas/settings';
+       3 import type { HardExcludeReason } from './types';
+       5 /**
+       6  * Rules that can NEVER be overridden by score, checked in this 
+         order. Order only matters for a
+       7  * debuggable "excluded because X" trace — functionally every ru
+         le is an equally hard exclude.
+       9 export function getHardExcludeReason(
+      10   tab: chrome.tabs.Tab,
+     … +25 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/scoring/duplicateGroups.ts)
+  ⎿  Wrote 45 lines to extension/src/scoring/duplicateGroups.ts
+       1 import type { TabWithRecord } from './types';
+       2 import { normalizeUrl } from './normalizeUrl';
+       3 
+       4 export type DuplicateGroup = {
+       5   key: string;
+       6   members: TabWithRecord[];
+       7   canonicalTabId: number;
+       8 };
+       9 
+      10 /**
+     … +41 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/scoring/reasons.ts)
+  ⎿  Wrote 32 lines to extension/src/scoring/reasons.ts
+       1 import type { Reason } from './types';
+       2 import { formatIdleDuration } from '@/shared/time';
+       3 
+       4 function truncate(text: string, max: number): string {
+       5   return text.length > max ? `${text.slice(0, max - 1)}…` : text
+       6 }
+       7 
+       8 export function buildReasons(params: {
+       9   idleMs: number;
+      10   idleThresholdMs: number;
+     … +26 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/scoring/scoreAllTabs.ts)
+  ⎿  Wrote 86 lines to extension/src/scoring/scoreAllTabs.ts
+       1 import type { TabRecord } from '@/schemas/tabs';
+       3 import { getHardExcludeReason, isInGracePeriod } from './hardExc
+         lude';
+       4 import { buildDuplicateGroups } from './duplicateGroups';
+       6 import { buildReasons, formatReasonText } from './reasons';
+       7 import type { ScoringInput, TabSuggestion, TabWithRecord } from 
+       8 
+       9 /** Synthetic record for a live tab we have no tracked history f
+         or (freshly reconciled). */
+         Record {
+     … +92 lines (ctrl+o to expand)
+
+⏺ Write(extension/tests/normalizeUrl.test.ts)
+  ⎿  Wrote 30 lines to extension/tests/normalizeUrl.test.ts
+      1 import { describe, it, expect } from 'vitest';
+      2 import { normalizeUrl } from '@/scoring/normalizeUrl';
+      3 
+      4 describe('normalizeUrl', () => {
+      5   it('strips only the fragment', () => {
+      6     expect(normalizeUrl('https://example.com/article?id=1#section
+        2')).toBe(
+      7       normalizeUrl('https://example.com/article?id=1#section3'),
+      8     );
+      9   });
+     … +25 lines (ctrl+o to expand)
+
+⏺ Write(extension/tests/scoring.test.ts)
+  ⎿  Wrote 206 lines to extension/tests/scoring.test.ts
+      1 import { describe, it, expect } from 'vitest';
+      2 import { scoreAllTabs } from '@/scoring/scoreAllTabs';
+      3 import type { TabRecord } from '@/schemas/tabs';
+      4 import type { Settings } from '@/schemas/settings';
+      5 
+      6 const NOW = Date.parse('2026-07-08T12:00:00.000Z');
+      7 const DAY = 24 * 60 * 60 * 1000;
+      8 const HOUR = 60 * 60 * 1000;
+      9 const MIN = 60 * 1000;
+     … +238 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/undoGrouping.ts)
+  ⎿  Wrote 28 lines to extension/src/background/undoGrouping.ts
+       1 import type { ClosedTabRecord } from '@/schemas/undo';
+       2 
+       3 export type RestoreGroup = {
+       5   tabs: ClosedTabRecord[];
+       6 };
+       7 
+       8 /**
+       9  * Pure grouping/ordering step for restore: one group per origin
+      10  * original index so restore rebuilds the original left-to-right
+          order. Kept separate from
+     … +22 lines (ctrl+o to expand)
+
+⏺ Write(extension/tests/undo.test.ts)
+  ⎿  Wrote 38 lines to extension/tests/undo.test.ts
+       1 import { describe, it, expect } from 'vitest';
+       2 import { groupClosedTabsByWindow } from '@/background/undoGroupi
+         ng';
+       4 
+       5 function closedTab(overrides: Partial<ClosedTabRecord> & { tabId
+         : number }): ClosedTabRecord {
+       6   return {
+       7     tabId: overrides.tabId,
+       9     url: overrides.url ?? 'https://example.com/',
+      10     title: overrides.title ?? `Tab ${overrides.tabId}`,
+     … +29 lines (ctrl+o to expand)
+
+⏺ Now let's install dependencies and run the scoring tests to validate the
+  engine before building on top of it.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ All 22 tests pass on the first run. Marking scaffold + tab-tracking-support +
+  scoring phases done, moving to the background service worker.
+
+⏺ Write(extension/src/background/TabTracker.ts)  ⎿  Wrote 53 lines to extension/src/background/TabTracker.ts
+       1 import { tabRepository } from '@/storage/TabRepository';
+       2 import type { TabRecord } from '@/schemas/tabs';
+       3 
+       4 function nowIso(): string {
+       5   return new Date().toISOString();
+       7 
+       8 async function handleCreated(tab: chrome.tabs.Tab): Promise<void
+         > {
+       9   if (tab.id === undefined) return;
+      10   const record: TabRecord = {
+     … +54 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/reconcile.ts)
+  ⎿  Wrote 40 lines to extension/src/background/reconcile.ts
+       1 import { tabRepository } from '@/storage/TabRepository';
+       3 
+       4 /**
+          browser state. Called at
+         artup, because a Manifest V3
+       7  * service worker can be evicted and respawned at any time — onl
+       8  * run on every respawn. Untracked live tabs (e.g. after a brows
+         er restart, or a missed event
+         han guessed at, so they never get
+         nger exist are pruned.
+     … +37 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/DownloadTracker.ts)
+  ⎿  Wrote 50 lines to extension/src/background/DownloadTracker.ts
+       1 import { normalizeUrl } from '@/scoring/normalizeUrl';
+       3 /**
+       4  * Best-effort in-progress-download → tab mapping. chrome.downlo
+         ads.DownloadItem has no tabId
+         rl) against currently open tab
+       6  * URLs. This is a heuristic, not a guarantee — documented as a 
+       7  * is in-memory only (not persisted): downloads are short-lived,
+          and it's rebuilt defensively from
+       8  * chrome.downloads.search on every reconciliation pass.
+      10 const downloadingTabIds = new Set<number>();
+     … +48 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/incognito.ts)
+  ⎿  Wrote 12 lines to extension/src/background/incognito.ts
+       1 import type { IncognitoInfoData } from '@/messaging/types';
+       3 /**
+       4  * Chrome requires the user to manually flip "Allow in Incognito
+       5  * chrome://extensions — this cannot be requested or granted pro
+         grammatically, only surfaced.
+       7 export async function getIncognitoInfo(): Promise<IncognitoInfoD
+         ata> {
+         s();
+       9   const windows = await chrome.windows.getAll();
+         ).length;
+     … +6 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/badge.ts)
+  ⎿  Wrote 40 lines to extension/src/background/badge.ts
+       1 import { scoreAllTabs } from '@/scoring/scoreAllTabs';
+       2 import { tabRepository } from '@/storage/TabRepository';
+       3 import { settingsRepository } from '@/storage/SettingsRepository
+       4 import { undoRepository } from '@/storage/UndoRepository';
+       5 import { getDownloadingTabIds } from './DownloadTracker';
+       6 
+       7 const UNDO_BADGE_COLOR = '#f59e0b';
+       8 const SUGGESTION_BADGE_COLOR = '#334155';
+      10 /** An active undo takes badge precedence over the suggestion co
+         unt until it resolves. */
+     … +36 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/undo.ts)
+  ⎿  Wrote 156 lines to extension/src/background/undo.ts
+       1 import { undoSnapshotSchema, type ClosedTabRecord, type UndoSnap
+         shot } from '@/schemas/undo';
+       3 import { settingsRepository } from '@/storage/SettingsRepository
+         ';
+       4 import { ALARM_NAMES } from '@/shared/constants';
+       6 import type { CloseImpactData, UndoStateData } from '@/messaging
+         /types';
+       7 import { groupClosedTabsByWindow } from './undoGrouping';
+       9 
+      10 const NOTIFICATION_ICON = 'icon.svg';
+     … +171 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/windowGroups.ts)
+  ⎿  Wrote 31 lines to extension/src/background/windowGroups.ts
+       1 import type { TabSuggestion } from '@/scoring/types';
+       2 import type { WindowGroupDTO } from '@/messaging/types';
+       4 /** Groups suggestions by window and assigns user-facing labels 
+         — raw Chrome window IDs are never shown. */
+       5 export function buildWindowGroups(suggestions: TabSuggestion[], 
+       6   const windowById = new Map(windows.filter((w) => w.id !== unde
+         fined).map((w) => [w.id as number, w]));
+       7 
+       9   for (const s of suggestions) {
+      10     const bucket = byWindow.get(s.windowId);
+     … +26 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/background/index.ts)
+  ⎿  Wrote 100 lines to extension/src/background/index.ts
+       1 import { onMessage } from '@/messaging/MessageBus';
+         @/messaging/types';
+       3 import { scoreAllTabs } from '@/scoring/scoreAllTabs';
+       4 import { tabRepository } from '@/storage/TabRepository';
+         ';
+       6 import { ALARM_NAMES, BADGE_REFRESH_PERIOD_MINUTES } from '@/sha
+       7 import { attachTabTrackerListeners } from './TabTracker';
+       8 import { attachDownloadTrackerListeners, getDownloadingTabIds, r
+         ebuildDownloadingTabIds } from './DownloadTracker';
+      10 import { recomputeBadge } from './badge';
+     … +107 lines (ctrl+o to expand)
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(extension/src/storage/StorageService.ts)
+  ⎿  Added 6 lines, removed 1 line
+       1 -import type { ZodSchema } from 'zod';                          
+       1 +import type { ZodType } from 'zod';                            
+       2  
+       3 +// Decoupling Input from Output (rather than using zod's ZodSch
+         +ema<T> alias, which forces                                     
+       4 +// Input = T) is required so callers get the schema's non-optio
+         +nal Output type for T, even when                               
+       5 +// the schema uses .default() and therefore has a narrower/opti
+         +onal Input type.                                               
+       6 +type Schema<T> = ZodType<T, any, any>;                         
+       7 +                                                               
+       8  async function storageGet<T>(key: string): Promise<T | undefine
+          d> {
+       9    const result = await chrome.storage.local.get(key);
+      10    return result[key] as T | undefined;
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(extension/src/background/TabTracker.ts)
+  ⎿  Added 2 lines, removed 2 lines
+      22    await tabRepository.upsert(tab.id, record);
+      23  }
+      24  
+      25 -async function handleActivated(activeInfo: chrome.tabs.OnActiva
+         -tedInfo): Promise<void> {                                      
+      25 +async function handleActivated(activeInfo: chrome.tabs.TabActiv
+         +eInfo): Promise<void> {                                        
+      26    await tabRepository.patch(activeInfo.tabId, { lastActivatedAt
+          : nowIso() });
+      27  }
+      28  
+      29  async function handleUpdated(
+      30    tabId: number,
+      31 -  changeInfo: chrome.tabs.OnUpdatedInfo,                       
+      31 +  changeInfo: chrome.tabs.TabChangeInfo,                       
+      32    tab: chrome.tabs.Tab,
+      33  ): Promise<void> {
+      34    // In-page navigation isn't a new tab — patch mutable fields 
+          only, never firstSeenAt/lastActivatedAt.
+
+⏺ Update(extension/src/scoring/scoreAllTabs.ts)
+  ⎿  Added 1 line, removed 1 line
+      1  import type { TabRecord } from '@/schemas/tabs';
+      2  import { DUPLICATE_SCORE_BONUS } from '@/shared/constants';
+      3  import { getHardExcludeReason, isInGracePeriod } from './hardExc
+         lude';
+      4 -import { buildDuplicateGroups } from './duplicateGroups';       
+      4 +import { buildDuplicateGroups, type DuplicateGroup } from './dup
+        +licateGroups';                                                  
+      5  import { scoreIdle } from './idleScore';
+      6  import { buildReasons, formatReasonText } from './reasons';
+      7  import type { ScoringInput, TabSuggestion, TabWithRecord } from 
+         './types';
+
+⏺ Update(extension/src/scoring/scoreAllTabs.ts)
+  ⎿  Added 1 line, removed 1 line
+      40    const duplicateEligible = withRecords.filter((entry) => !isIn
+          GracePeriod(entry.record, settings, now));
+      41    const duplicateGroups = settings.duplicateDetectionEnabled
+      42      ? buildDuplicateGroups(duplicateEligible)
+      43 -    : new Map();                                               
+      43 +    : new Map<number, DuplicateGroup>();                       
+      44  
+      45    const suggestions: TabSuggestion[] = [];
+      46  
+
+⏺ Now re-running the type check.
+
+  Ran 2 shell commands (ctrl+o to expand)
+
+⏺ Background service worker + undo system type-check clean and tests still pass.
+  Now building the popup UI.
+⏺ Write(extension/src/popup/store/usePopupStore.ts)
+  ⎿  Wrote 136 lines to extension/src/popup/store/usePopupStore.ts
+       1 import { create } from 'zustand';
+       2 import { sendMessage } from '@/messaging/MessageBus';
+       3 import type { Message, SuggestionsData, UndoStateData, Incognito
+       4 
+       5 type ModalState = { type: 'last-window'; impact: CloseImpactData
+          } | null;
+       6 
+       7 type PopupState = {
+       9   error: string | null;
+      10   suggestions: SuggestionsData | null;
+     … +141 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/index.html)
+  ⎿  Wrote 12 lines to extension/src/popup/index.html
+       1 <!doctype html>
+       2 <html lang="en">
+       3   <head>
+       4     <meta charset="UTF-8" />
+       5     <meta name="viewport" content="width=device-width, initial-s
+       6     <title>Tab Hoarder Cleanup Assistant</title>
+       7   </head>
+       8   <body>
+       9     <div id="root"></div>
+      10     <script type="module" src="./main.tsx"></script>
+     … +3 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/main.tsx)
+  ⎿  Wrote 10 lines to extension/src/popup/main.tsx
+       1 import { StrictMode } from 'react';
+       2 import { createRoot } from 'react-dom/client';
+       3 import '@/styles/index.css';
+       4 import { PopupApp } from './PopupApp';
+       5 
+       6 createRoot(document.getElementById('root')!).render(
+       7   <StrictMode>
+       8     <PopupApp />
+       9   </StrictMode>,
+      10 );
+
+⏺ Write(extension/src/popup/components/EmptyState.tsx)
+  ⎿  Wrote 9 lines to extension/src/popup/components/EmptyState.tsx
+      1 export function EmptyState() {
+      2   return (
+      3     <div className="flex flex-col items-center justify-center gap
+      4       <span className="text-3xl">✨</span>
+      5       <p className="text-sm font-medium text-slate-200">No tabs t
+        o clean up right now</p>
+      6       <p className="text-xs text-slate-400">Check back later, or 
+        lower the idle threshold in Settings.</p>
+      8   );
+      9 }
+     … +2 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/components/TabRow.tsx)
+  ⎿  Wrote 37 lines to extension/src/popup/components/TabRow.tsx
+       1 import type { TabSuggestion } from '@/scoring/types';
+       2 import { usePopupStore } from '../store/usePopupStore';
+       3 
+       4 function faviconFor(url: string): string {
+       5   try {
+       7     return `https://www.google.com/s2/favicons?domain=${u.hostna
+         me}&sz=32`;
+       8   } catch {
+       9     return '';
+      10   }
+     … +34 lines (ctrl+o to expand)
+
+⏺ Update(extension/src/scoring/types.ts)
+  ⎿  Added 1 line
+       9    windowId: number;
+      10    title: string;
+      11    url: string;
+      12 +  favIconUrl?: string;                                         
+      13    incognito: boolean;
+      14    idleMs: number;
+      15    score: number;
+
+⏺ Update(extension/src/scoring/scoreAllTabs.ts)
+  ⎿  Added 1 line
+      73        windowId: tab.windowId ?? -1,
+      74        title: tab.title ?? '',
+      75        url: tab.url ?? '',
+      76 +      favIconUrl: tab.favIconUrl,                              
+      77        incognito: tab.incognito ?? false,
+      78        idleMs,
+      79        score: totalScore,
+
+⏺ Update(extension/src/popup/components/TabRow.tsx)
+  ⎿  Added 4 lines, removed 12 lines
+       1  import type { TabSuggestion } from '@/scoring/types';
+       2  import { usePopupStore } from '../store/usePopupStore';
+       3  
+       4 -function faviconFor(url: string): string {                     
+       5 -  try {                                                        
+       6 -    const u = new URL(url);                                    
+       7 -    return `https://www.google.com/s2/favicons?domain=${u.hostn
+         -ame}&sz=32`;                                                   
+       8 -  } catch {                                                    
+       9 -    return '';                                                 
+      10 -  }                                                            
+      11 -}                                                              
+      12 -                                                               
+       4  export function TabRow({ tab }: { tab: TabSuggestion }) {
+       5    const selected = usePopupStore((s) => s.selectedTabIds.has(ta
+          b.tabId));
+       6    const toggleTab = usePopupStore((s) => s.toggleTab);
+      16 -  const favicon = faviconFor(tab.url);                         
+       7  
+       8    return (
+       9      <label className="flex cursor-pointer items-start gap-2 rou
+          nded-lg px-2 py-1.5 hover:bg-slate-800/60">
+     ...
+      13          onChange={() => toggleTab(tab.tabId)}
+      14          className="mt-1 h-4 w-4 shrink-0 accent-amber-500"
+      15        />
+      26 -      {favicon ? (                                             
+      27 -        <img src={favicon} alt="" className="mt-0.5 h-4 w-4 shr
+         -ink-0 rounded-sm" />                                           
+      16 +      {/* Sourced from chrome.tabs.Tab.favIconUrl (via the "tab
+         +s" permission) — never an external                             
+      17 +          favicon-fetch service, which would leak visited hostn
+         +ames (worse for incognito tabs). */}                           
+      18 +      {tab.favIconUrl ? (                                      
+      19 +        <img src={tab.favIconUrl} alt="" className="mt-0.5 h-4 
+         +w-4 shrink-0 rounded-sm" />                                    
+      20        ) : (
+      21          <span className="mt-0.5 h-4 w-4 shrink-0 rounded-sm bg-
+          slate-700" />
+      22        )}
+
+⏺ Now the window group, confirm bar, undo banner, incognito notice, and warning
+  modal components.
+
+⏺ Write(extension/src/popup/components/WindowGroup.tsx)
+  ⎿  Wrote 32 lines to extension/src/popup/components/WindowGroup.tsx
+      1 import type { WindowGroupDTO } from '@/messaging/types';
+      2 import { usePopupStore } from '../store/usePopupStore';
+      3 import { TabRow } from './TabRow';
+      5 export function WindowGroup({ group }: { group: WindowGroupDTO })
+         {
+      6   const selectedTabIds = usePopupStore((s) => s.selectedTabIds);
+      7   const setWindowSelected = usePopupStore((s) => s.setWindowSelec
+        ted);
+      9   const allSelected = tabIds.length > 0 && tabIds.every((id) => s
+        electedTabIds.has(id));
+     … +26 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/components/ConfirmBar.tsx)
+  ⎿  Wrote 30 lines to extension/src/popup/components/ConfirmBar.tsx
+       1 import { usePopupStore } from '../store/usePopupStore';
+       2 
+       3 export function ConfirmBar() {
+         ze);
+       5   const selectAll = usePopupStore((s) => s.selectAll);
+       6   const selectNone = usePopupStore((s) => s.selectNone);
+       7   const requestCleanup = usePopupStore((s) => s.requestCleanup);
+       8 
+      10     <div className="sticky bottom-0 flex items-center justify-be
+         tween gap-2 border-t border-slate-800 bg-slate-950 px-3 py-2">
+     … +26 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/components/UndoBanner.tsx)
+  ⎿  Wrote 46 lines to extension/src/popup/components/UndoBanner.tsx
+       1 import { useEffect, useState } from 'react';
+       2 import { usePopupStore } from '../store/usePopupStore';
+       3 
+       5   const undoState = usePopupStore((s) => s.undoState);
+       6   const restoredMessage = usePopupStore((s) => s.restoredMessage
+         );
+       7   const undo = usePopupStore((s) => s.undo);
+       8   const [remainingMs, setRemainingMs] = useState(undoState.activ
+       9 
+      10   useEffect(() => {
+     … +41 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/components/IncognitoNotice.tsx)
+  ⎿  Wrote 20 lines to extension/src/popup/components/IncognitoNotice.tsx
+       1 import { usePopupStore } from '../store/usePopupStore';
+       2 
+       4   const info = usePopupStore((s) => s.incognitoInfo);
+       5   if (!info || info.allowed || info.incognitoWindowCount === 0) 
+         return null;
+       7   return (
+       8     <div className="mx-3 mb-2 rounded-lg bg-slate-800 px-3 py-2 
+         text-xs text-slate-300">
+         oWindowCount > 1 ? 's are' : ' is'} open but not
+      10       visible here.{' '}
+     … +14 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/components/LastWindowWarningModal.tsx)
+  ⎿  Wrote 41 lines to
+     extension/src/popup/components/LastWindowWarningModal.tsx
+       1 import { usePopupStore } from '../store/usePopupStore';
+       2 
+       3 export function LastWindowWarningModal() {
+       4   const modal = usePopupStore((s) => s.modal);
+       5   const cancelModal = usePopupStore((s) => s.cancelModal);
+       6   const confirmCleanup = usePopupStore((s) => s.confirmCleanup);
+       7 
+       8   if (!modal) return null;
+       9 
+      10   const { impact } = modal;
+     … +40 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/popup/PopupApp.tsx)
+  ⎿  Wrote 64 lines to extension/src/popup/PopupApp.tsx
+       1 import { useEffect } from 'react';
+       2 import { usePopupStore } from './store/usePopupStore';
+       3 import { WindowGroup } from './components/WindowGroup';
+       4 import { ConfirmBar } from './components/ConfirmBar';
+       5 import { UndoBanner } from './components/UndoBanner';
+       7 import { LastWindowWarningModal } from './components/LastWindowW
+         arningModal';
+       8 import { EmptyState } from './components/EmptyState';
+       9 
+      10 export function PopupApp() {
+     … +64 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/options/index.html)  ⎿  Wrote 12 lines to extension/src/options/index.html
+       1 <!doctype html>
+       2 <html lang="en">
+       3   <head>
+       4     <meta charset="UTF-8" />
+       5     <meta name="viewport" content="width=device-width, initial-s
+       6     <title>Tab Hoarder Cleanup Assistant — Settings</title>
+       7   </head>
+       8   <body>
+       9     <div id="root"></div>
+      10     <script type="module" src="./main.tsx"></script>
+     … +3 lines (ctrl+o to expand)
+
+⏺ Write(extension/src/options/main.tsx)
+  ⎿  Wrote 10 lines to extension/src/options/main.tsx
+       1 import { StrictMode } from 'react';
+       2 import { createRoot } from 'react-dom/client';
+       3 import '@/styles/index.css';
+       4 import { OptionsApp } from './OptionsApp';
+       5 
+       6 createRoot(document.getElementById('root')!).render(
+       7   <StrictMode>
+       8     <OptionsApp />
+       9   </StrictMode>,
+      10 );
+
+⏺ Write(extension/src/options/OptionsApp.tsx)
+  ⎿  Wrote 165 lines to extension/src/options/OptionsApp.tsx
+       1 import { useEffect, useState } from 'react';
+       2 import { sendMessage } from '@/messaging/MessageBus';
+       3 import type { Settings } from '@/schemas/settings';
+       4 import type { IncognitoInfoData } from '@/messaging/types';
+       5 import { hoursToMs, msToHours, minutesToMs, msToMinutes, seconds
+       6 import { MIN_UNDO_WINDOW_MS } from '@/shared/constants';
+       7 
+       8 export function OptionsApp() {
+       9   const [loading, setLoading] = useState(true);
+      10   const [saved, setSaved] = useState(false);
+     … +186 lines (ctrl+o to expand)
+
+⏺ Now let's type-check and build the full project.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Type-check is clean. Now running the full build.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Build succeeds cleanly. Let's verify the generated manifest looks right and
+  run the tests once more.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Let's do an actual smoke test by launching Chrome with the built extension
+  loaded, to verify it installs cleanly (service worker registers, no console
+  errors) rather than just relying on type-checks and unit tests.
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Write(/private/tmp/claude-501/-Users-brainxtechnologies-BrainxTechnologies-Hac
+       kathon-Tasks/f6faba72-f33f-412e-8cad-91003e4e952d/scratchpad/smoke-test.m
+       js)
+  ⎿  Wrote 71 lines to ../../../../private/tmp/claude-501/-Users-brainxtech
+     nologies-BrainxTechnologies-Hackathon-Tasks/f6faba72-f33f-412e-8cad-91
+     003e4e952d/scratchpad/smoke-test.mjs
+       1 import { chromium } from 'playwright';
+       3 
+       4 const EXT_PATH = path.resolve(
+       5   '/Users/brainxtechnologies/BrainxTechnologies/Hackathon Tasks/
+       6 );
+       7 
+         logies-BrainxTechnologies-Hackathon-Tasks/f6faba72-f33f-412e-8ca
+         d-91003e4e952d/scratchpad/chrome-profile';
+       9 
+         ir, {
+     … +72 lines (ctrl+o to expand)
+
+  Ran 3 shell commands (ctrl+o to expand)
+
+⏺ Update(/private/tmp/claude-501/-Users-brainxtechnologies-BrainxTechnologies-Ha
+        ckathon-Tasks/f6faba72-f33f-412e-8cad-91003e4e952d/scratchpad/smoke-test
+        .mjs)
+  ⎿  Added 1 line, removed 1 line
+      1 -import { chromium } from 'playwright';                          
+      1 +import { chromium } from 'playwright-core';                     
+      2  import path from 'node:path';
+      3  
+      4  const EXT_PATH = path.resolve(
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(/private/tmp/claude-501/-Users-brainxtechnologies-BrainxTechnologies-Ha
+        ckathon-Tasks/f6faba72-f33f-412e-8cad-91003e4e952d/scratchpad/smoke-test
+        .mjs)
+  ⎿  Added 8 lines, removed 1 line
+      21    if (msg.type() === 'error') consoleErrors.push(msg.text());
+      22  });
+      23  
+      24 +context.on('serviceworker', (w) => console.log('serviceworker e
+         +vent:', w.url()));                                             
+      25 +                                                               
+      26  // Give the service worker a moment to register.
+      27  let sw = context.serviceWorkers()[0];
+      26 -for (let i = 0; i < 20 && !sw; i++) {                          
+      28 +for (let i = 0; i < 30 && !sw; i++) {                          
+      29    await new Promise((r) => setTimeout(r, 500));
+      30    sw = context.serviceWorkers()[0];
+      31  }
+      32  
+      33  if (!sw) {
+      34    console.log('FAIL: service worker never registered');
+      35 +  const extPage = await context.newPage();                     
+      36 +  await extPage.goto('chrome://extensions');                   
+      37 +  await extPage.waitForTimeout(1000);                          
+      38 +  const extText = await extPage.textContent('body').catch(() =>
+         + '(could not read shadow DOM body)');                          
+      39 +  console.log('chrome://extensions body snippet:', extText.slic
+         +e(0, 500));                                                    
+      40    await context.close();
+      41    process.exit(1);
+      42  }
+
+  Ran 1 shell command (ctrl+o to expand)
+
+⏺ Update(/private/tmp/claude-501/-Users-brainxtechnologies-BrainxTechnologies-Ha
+        ckathon-Tasks/f6faba72-f33f-412e-8cad-91003e4e952d/scratchpad/smoke-test
+        .mjs)
+  ⎿  Added 2 lines, removed 2 lines
+      35    const extPage = await context.newPage();
+      36    await extPage.goto('chrome://extensions');
+      37    await extPage.waitForTimeout(1000);
+      38 -  const extText = await extPage.textContent('body').catch(() =>
+         - '(could not read shadow DOM body)');                          
+      39 -  console.log('chrome://extensions body snippet:', extText.slic
+         -e(0, 500));                                                    
+      38 +  await extPage.screenshot({ path: '/private/tmp/claude-501/-Us
+         +ers-brainxtechnologies-BrainxTechnologies-Hackathon-Tasks/f6fab
+         +a72-f33f-412e-8cad-91003e4e952d/scratchpad/extensions-page.png'
+         + });                                                           
+      39 +  console.log('Screenshot saved. Pages open:', context.pages().
+         +map((p) => p.url()));                                          
+      40    await context.close();
+      41    process.exit(1);
+      42  }
+
+  Read 1 file, ran 4 shell commands (ctrl+o to expand)
+⏺ The extension is built and passing every automated check. Here's where things
+  stand:
+
+  Built: PRD.md at repo root (source of truth) + a full extension/ project —
+  scoring engine, background service worker with tab
+  tracking/reconciliation/undo, popup UI, and options page, all per the approved
+  plan.
+
+  Verified automatically:
+  - npx tsc --noEmit — clean, strict mode, zero errors across all 30+ source
+  files.
+  - npm run test — 22/22 passing, covering every edge case you called out
+  (pinned/audible/active/downloading/grace-period exclusions, exact-vs-near
+  duplicate detection, idle score boundaries, undo restore ordering).
+  - npm run build — production build succeeds, manifest and bundles generate
+  correctly.
+
+  Not verified — and I want to be upfront about this: I tried to load the built
+  extension in real Chrome via Playwright to click through the actual popup and
+  confirm it renders/works end-to-end. Chrome's stable channel now blocks
+  command-line-loaded unpacked extensions entirely (a security change Google
+  rolled out to prevent silent/automated extension installs) — the extension
+  never appeared in chrome://extensions no matter what I tried. This is a Chrome
+  tooling restriction, not a bug in the code, but it means I have not visually
+  confirmed the popup renders correctly or clicked through the review/undo flow
+  myself.
+
+  To verify it yourself (5 minutes): open chrome://extensions, enable Developer
+  Mode, "Load unpacked" → select extension/dist, open a handful of tabs, click
+  the toolbar icon. The manual test matrix in PRD.md §12 walks through
+  everything worth checking (40+ tabs, duplicates, last-window warning, undo
+  with popup closed, incognito).
+
+  One implementation detail worth knowing: I added favIconUrl to tab suggestions
+  sourced from chrome.tabs.Tab.favIconUrl (covered by the tabs permission
+  already justified in the PRD) rather than an external favicon-fetching
+  service, to avoid leaking visited hostnames to a third party — this matters
+  especially for incognito tabs. No PRD changes were otherwise needed; the
+  implementation matches the approved design.
+
+❯ <ide_opened_file>The user opened the file                                     
+  /Users/brainxtechnologies/BrainxTechnologies/Hackathon                        
+  Tasks/extension/tsconfig.json in the IDE. This may or may not be related to   
+  the current task.</ide_opened_file>                                           
+
+❯ is PRD.md up to date?                                                         
+
+  Read 1 file, ran 1 shell command (ctrl+o to expand)
+
+⏺ Comparing PRD.md against the actual code line-by-line: the design content
+  (data model, scoring formulas, permissions, edge-case handling, known gaps)
+  all matches the implementation exactly — no drift there. But I found one real
+  gap: the PRD doesn't say what's actually been verified yet, and it's a "living
+  document" that should. Adding that now.
+
+⏺ Update(PRD.md)
+  ⎿  Added 2 lines
+       5  **Platform:** Chrome extension, Manifest V3
+       6  **Location in repo:** `extension/`
+       7  
+       8 +**Implementation status:** Phases 1–7 (§12) are implemented — s
+         +coring engine, background tracking/reconciliation, undo system,
+         + popup UI, options page, incognito + last-window handling. Auto
+         +mated verification passing: `npx tsc --noEmit` (clean), `npm ru
+         +n test` (22/22), `npm run build` (clean production build). **No
+         +t yet done:** an interactive click-through in a real Chrome win
+         +dow. An automated attempt (via Playwright driving system Chrome
+         +) was blocked by a Chrome stable-channel restriction that disal
+         +lows command-line-loaded unpacked extensions — this is a Chrome
+         + tooling limitation, not a code defect. Load `extension/dist` u
+         +npacked manually (`chrome://extensions` → Developer Mode → Load
+         + unpacked) and walk the manual test matrix in §12 before consid
+         +ering this feature done.                                       
+       9 +                                                               
+      10  ---
+      11  
+      12  ## 1. Problem
+
+⏺ Yes, now it is — I re-checked it line-by-line against the actual code
+  (schemas, scoring formulas, permissions in manifest.config.ts, undo flow) and
+  everything matched, so no design content needed to change.
+
+  The one thing I found stale: it didn't reflect what's actually been verified.
+  I added an "Implementation status" line up top — automated checks (type-check,
+  22 tests, build) pass, but the interactive browser click-through is still
+  outstanding since Chrome now blocks CLI-loaded unpacked extensions, so that
+  has to be done manually via chrome://extensions → Load unpacked. Everything
+  else (data model, scoring logic, edge cases, permissions, known gaps) was
+  already accurate.
+
+❯ <ide_opened_file>The user opened the file                                     
+  /Users/brainxtechnologies/BrainxTechnologies/Hackathon Tasks/PRD.md in the    
+  IDE. This may or may not be related to the current task.</ide_opened_file>    
+
+❯ move the non goals to end of file in PRD.md                                   
+
+⏺ Write(PRD.md)
+  ⎿  Added 44 lines, removed 42 lines
+       5  **Platform:** Chrome extension, Manifest V3
+       6  **Location in repo:** `extension/`
+       7  
+       8 -**Implementation status:** Phases 1–7 (§12) are implemented — s
+         -coring engine, background tracking/reconciliation, undo system,
+         - popup UI, options page, incognito + last-window handling. Auto
+         -mated verification passing: `npx tsc --noEmit` (clean), `npm ru
+         -n test` (22/22), `npm run build` (clean production build). **No
+         -t yet done:** an interactive click-through in a real Chrome win
+         -dow. An automated attempt (via Playwright driving system Chrome
+         -) was blocked by a Chrome stable-channel restriction that disal
+         -lows command-line-loaded unpacked extensions — this is a Chrome
+         - tooling limitation, not a code defect. Load `extension/dist` u
+         -npacked manually (`chrome://extensions` → Developer Mode → Load
+         - unpacked) and walk the manual test matrix in §12 before consid
+         -ering this feature done.                                       
+       8 +**Implementation status:** Phases 1–7 (§11) are implemented — s
+         +coring engine, background tracking/reconciliation, undo system,
+         + popup UI, options page, incognito + last-window handling. Auto
+         +mated verification passing: `npx tsc --noEmit` (clean), `npm ru
+         +n test` (22/22), `npm run build` (clean production build). **No
+         +t yet done:** an interactive click-through in a real Chrome win
+         +dow. An automated attempt (via Playwright driving system Chrome
+         +) was blocked by a Chrome stable-channel restriction that disal
+         +lows command-line-loaded unpacked extensions — this is a Chrome
+         + tooling limitation, not a code defect. Load `extension/dist` u
+         +npacked manually (`chrome://extensions` → Developer Mode → Load
+         + unpacked) and walk the manual test matrix in §11 before consid
+         +ering this feature done.                                       
+       9  
+      10  ---
+      11  
+     ...
+      22  - Never closes anything automatically — the user reviews, desel
+          ects, and confirms.
+      23  - Provides undo after any cleanup, reliably, even if the popup 
+          has been closed.
+      24  
+      25 -## 3. Non-Goals (v1)                                           
+      26 -                                                               
+      27 -- Does not auto-close tabs under any circumstance.             
+      28 -- Does not detect unsaved form input (would require a content s
+         -cript injected into every page — see §9).                      
+      29 -- Does not reliably detect file uploads in progress (same reaso
+         -n).                                                            
+      30 -- Does not sync tab-tracking state across devices (local-device
+         - concept only).                                                
+      31 -- Does not do fuzzy/near-duplicate matching — only exact-URL du
+         -plicates (see §6.2).                                           
+      32 -                                                               
+      25  ---
+      26  
+      35 -## 4. Users & Core Flow                                        
+      27 +## 3. Users & Core Flow                                        
+      28  
+      29  1. User installs the extension and (optionally) tunes settings:
+           idle threshold, grace period, undo duration, incognito access.
+      30  2. In the background, the extension continuously tracks when ea
+          ch tab was opened and last focused.
+     ...
+      36  
+      37  ---
+      38  
+      47 -## 5. Rules (Functional Requirements)                          
+      39 +## 4. Rules (Functional Requirements)                          
+      40  
+      41  - **Suggest, never auto-close.** All closes require explicit us
+          er confirmation.
+      42  - **One-line reason per suggestion.** Every suggested tab shows
+           why it was suggested (idle time and/or duplicate).
+     ...
+      45    1. Pinned tabs.
+      46    2. Tabs currently playing audio/video (`tab.audible`).
+      47    3. The active/focused tab in each window.
+      56 -  4. Tabs with a file download in progress (best-effort — see §
+         -9).                                                            
+      48 +  4. Tabs with a file download in progress (best-effort — see §
+         +8).                                                            
+      49    5. Tabs younger than a configurable minimum age ("grace perio
+          d," default 10 minutes) — brand-new tabs are never scored as st
+          ale and are excluded from duplicate grouping too.
+      50  
+      59 -## 6. Scoring Logic                                            
+      51 +## 5. Scoring Logic                                            
+      52  
+      53  Scoring is a pure, synchronous computation over the current tab
+           list + our own tracked metadata + settings. No network calls, 
+          no async work in the hot path — this is what keeps scoring 40+ 
+          tabs instant.
+      54  
+      63 -### 6.1 Hard-exclude filter (applied before any scoring, in thi
+         -s order)                                                       
+      55 +### 5.1 Hard-exclude filter (applied before any scoring, in thi
+         +s order)                                                       
+      56  1. `pinned === true`
+      57  2. `audible === true`
+      58  3. `active === true` (per window)
+      59  4. Tab ID in the best-effort in-progress-downloads set
+      60  5. `now - firstSeenAt < minTabAgeMs` (grace period) — also remo
+          ved from the duplicate-detection pool entirely
+      61  
+      70 -### 6.2 Idle score                                             
+      62 +### 5.2 Idle score                                             
+      63  Measured from **last time the tab was focused** (`lastActivated
+          At`), not from when it was opened — a tab you actively use ever
+          y day but that happens to be old shouldn't be flagged; a tab yo
+          u haven't looked at in a week should be.
+      64  
+      65  ```
+     ...
+      70  
+      71  Tabs the extension "discovers" on startup with no known history
+           (e.g. after a browser restart) are treated as freshly seen (`f
+          irstSeenAt = now`), so they never get wrongly flagged as ancien
+          t just because we lost track of their real age.
+      72  
+      81 -### 6.3 Duplicate detection                                    
+      73 +### 5.3 Duplicate detection                                    
+      74  **Exact-match only** — deliberately conservative to avoid the f
+          alse-positive case of "same base URL, different page/tab/scroll
+           state":
+      75  
+      76  ```
+     ...
+       83  
+       84  Within a duplicate group, the tab most recently focused is the
+            "canonical" one and is never itself suggested for closing on 
+           duplicate grounds; every other tab in the group gets a duplica
+           te score and a reason referencing the canonical tab.
+       85  
+       94 -### 6.4 Combined score & reason text                          
+       86 +### 5.4 Combined score & reason text                          
+       87  Idle score and duplicate score (flat bonus) combine, capped at
+            100. Reason strings join every applicable reason, e.g.:
+       88  > "Idle 3d · Duplicate of 2 other tabs"
+       89  
+       98 -### 6.5 Performance                                           
+       90 +### 5.5 Performance                                           
+       91  One pass to join live tabs with tracked metadata, one pass to 
+           group duplicates, one sort — O(n log n). For the 40+ tab case 
+           this is sub-millisecond; no caching/memoization is needed for 
+           v1's scale.
+       92  
+       93  ---
+       94  
+      103 -## 7. Data Model                                              
+       95 +## 6. Data Model                                              
+       96  
+       97  Tracked in `chrome.storage.local` (not `sync` — this is inhere
+           ntly a local-device, local-session concept), keys prefixed `th
+           c:`.
+       98  
+     ...
+      108  ```
+      109  { idleThresholdMs (default 3 days),
+      110    minTabAgeMs (default 10 min, the grace period),
+      119 -  undoWindowMs (default 60s, floor 60s — see §8),             
+      111 +  undoWindowMs (default 60s, floor 60s — see §7),             
+      112    duplicateDetectionEnabled (default true),
+      113    badgeEnabled (default true) }
+      114  ```
+     ...
+      123  
+      124  ---
+      125  
+      134 -## 8. Undo System                                             
+      126 +## 7. Undo System                                             
+      127  
+      128  Undo must work **even if the popup is closed** — this is treat
+           ed as a hard reliability requirement, not a nice-to-have.
+      129  
+     ...
+      134     - A toolbar badge on the extension icon.
+      135     - A banner inside the popup, which re-reads undo state fres
+           h every time the popup opens (not just a live push), so it rea
+           ppears correctly even if it wasn't open at close time.
+      136  4. Undo expires after a configurable window, **default and flo
+           or 60 seconds** — floored because Chrome's `alarms` API (used 
+           for the expiry timer, since a `setTimeout` cannot survive a se
+           rvice-worker eviction) has its own minimum granularity.
+      145 -5. Restoring re-creates each tab in its original window, in it
+          -s original order. If the original window no longer exists (bec
+          -ause closing it emptied it — see §9.1), a new window is create
+          -d to hold the restored tabs.                                  
+      146 -6. **Browser-restart case:** if the user quits Chrome (or it's
+          - forced to quit) with an undo still pending, the snapshot is s
+          -till in `chrome.storage.local` and can be offered again on nex
+          -t launch — but honestly: the 60-second wall clock keeps runnin
+          -g while Chrome is closed, so in practice that window is often 
+          -already expired by the time the user reopens the browser. This
+          - is why the pre-close warning (§9.1) is the real safety net fo
+          -r the last-window case, not the post-hoc restore.             
+      137 +5. Restoring re-creates each tab in its original window, in it
+          +s original order. If the original window no longer exists (bec
+          +ause closing it emptied it — see §8.1), a new window is create
+          +d to hold the restored tabs.                                  
+      138 +6. **Browser-restart case:** if the user quits Chrome (or it's
+          + forced to quit) with an undo still pending, the snapshot is s
+          +till in `chrome.storage.local` and can be offered again on nex
+          +t launch — but honestly: the 60-second wall clock keeps runnin
+          +g while Chrome is closed, so in practice that window is often 
+          +already expired by the time the user reopens the browser. This
+          + is why the pre-close warning (§8.1) is the real safety net fo
+          +r the last-window case, not the post-hoc restore.             
+      139  7. v1 supports one pending undo at a time; starting a new clea
+           nup while one is pending discards the older snapshot.
+      140  
+      141  ---
+      142  
+      151 -## 9. Edge Cases & How They're Handled                        
+      143 +## 8. Edge Cases & How They're Handled                        
+      144  
+      153 -### 9.1 Last-window-closes                                    
+      145 +### 8.1 Last-window-closes                                    
+      146  If the confirmed batch would leave a window with zero tabs, Ch
+           rome closes that window as a side effect — and if it's the bro
+           wser's only window, this can exit Chrome entirely. Before any 
+           tabs are closed, the extension checks the impact of the select
+           ed batch and, if it would empty any window, shows a blocking w
+           arning ("This will also close Window 2" / "This will close you
+           r only open window, which will exit Chrome") that requires exp
+           licit acknowledgment. This check is enforced both in the UI an
+           d independently in the background handler, so it can't be bypa
+           ssed by a stale client state.
+      147  
+      156 -### 9.2 Incognito windows                                     
+      148 +### 8.2 Incognito windows                                     
+      149  Included in v1. Chrome requires the user to separately and man
+           ually enable "Allow in Incognito" for the extension at `chrome
+           ://extensions` — this cannot be requested or granted programma
+           tically. The extension detects whether it currently has that a
+           ccess and, if not, shows a clear notice with a deep link to th
+           e settings page, rather than silently ignoring incognito tabs.
+            Once allowed, incognito tabs are labeled as such in the revie
+           w list and otherwise participate normally in scoring, suggesti
+           ons, closing, and undo.
+      150  
+      159 -### 9.3 Multiple windows                                      
+      151 +### 8.3 Multiple windows                                      
+      152  The suggestion list groups tabs by window ("Current Window," "
+           Window 2," "Incognito Window," …) rather than showing a flat l
+           ist, so it's always clear which window a suggested tab belongs
+            to.
+      153  
+      162 -### 9.4 Duplicate false positives                             
+      163 -Solved by the exact-match normalization rule in §6.3 — same UR
+          -L and query, differing only by fragment/scroll position, is tr
+          -eated as one page; any difference in path or query is treated 
+          -as a distinct page and never flagged.                         
+      154 +### 8.4 Duplicate false positives                             
+      155 +Solved by the exact-match normalization rule in §5.3 — same UR
+          +L and query, differing only by fragment/scroll position, is tr
+          +eated as one page; any difference in path or query is treated 
+          +as a distinct page and never flagged.                         
+      156  
+      165 -### 9.5 Tabs mid-download / mid-upload                        
+      157 +### 8.5 Tabs mid-download / mid-upload                        
+      158  - **Downloads:** best-effort. Chrome's `downloads` API does no
+           t expose which tab a download belongs to, so the extension mat
+           ches a download's `referrer`/`url` against currently open tab 
+           URLs. This is a heuristic, not a guarantee — documented as a k
+           nown gap.
+      167 -- **Uploads:** not detectable in v1. Reliable upload detection
+          - would require a content script observing page-level network a
+          -ctivity, which needs broad host permissions (`<all_urls>`) — a
+          - permission cost judged too high for a hackathon v1 (see §9.7)
+          -. Pinning a tab with an in-progress upload is the recommended 
+          -workaround.                                                   
+      159 +- **Uploads:** not detectable in v1. Reliable upload detection
+          + would require a content script observing page-level network a
+          +ctivity, which needs broad host permissions (`<all_urls>`) — a
+          + permission cost judged too high for a hackathon v1 (see §8.7)
+          +. Pinning a tab with an in-progress upload is the recommended 
+          +workaround.                                                   
+      160  
+      169 -### 9.6 Tab age tracking                                      
+      170 -Chrome does not expose when a tab was created. The extension t
+          -racks this itself: on `chrome.tabs.onCreated` it records a tim
+          -estamp in its own storage (the `storage` permission), updates 
+          -it on `onActivated`/`onUpdated`, and removes it on `onRemoved`
+          -. Because a Manifest V3 service worker can be evicted and rest
+          -arted at any time, the extension also reconciles its tracked l
+          -ist against a live `chrome.tabs.query({})` on every startup — 
+          -any tab it doesn't recognize is treated as freshly seen (see §
+          -6.2) rather than guessed at, and any tracked tab that's gone i
+          -s pruned.                                                     
+      161 +### 8.6 Tab age tracking                                      
+      162 +Chrome does not expose when a tab was created. The extension t
+          +racks this itself: on `chrome.tabs.onCreated` it records a tim
+          +estamp in its own storage (the `storage` permission), updates 
+          +it on `onActivated`/`onUpdated`, and removes it on `onRemoved`
+          +. Because a Manifest V3 service worker can be evicted and rest
+          +arted at any time, the extension also reconciles its tracked l
+          +ist against a live `chrome.tabs.query({})` on every startup — 
+          +any tab it doesn't recognize is treated as freshly seen (see §
+          +5.2) rather than guessed at, and any tracked tab that's gone i
+          +s pruned.                                                     
+      163  
+      172 -### 9.7 Permission philosophy                                 
+      173 -The extension deliberately requests the minimum permission set
+          - needed for the rules in §5, and explicitly does **not** reque
+          -st a content-script/`<all_urls>` host permission in v1, becaus
+          -e that would only serve the unsaved-form-input and upload-dete
+          -ction features, which are cut from v1 (see §3, §9.5). See §10 
+          -for the full justified list.                                  
+      164 +### 8.7 Permission philosophy                                 
+      165 +The extension deliberately requests the minimum permission set
+          + needed for the rules in §4, and explicitly does **not** reque
+          +st a content-script/`<all_urls>` host permission in v1, becaus
+          +e that would only serve the unsaved-form-input and upload-dete
+          +ction features, which are cut from v1 (see §13, §8.5). See §9 
+          +for the full justified list.                                  
+      166  
+      167  ---
+      168  
+      177 -## 10. Permissions & Justification                            
+      169 +## 9. Permissions & Justification                             
+      170  
+      171  ```json
+      172  "permissions": ["storage", "alarms", "tabs", "notifications", 
+           "downloads"],
+     ...
+      179  | `alarms` | Drive the periodic badge refresh and the undo-exp
+           iry timer — both must survive service-worker eviction, which a
+            plain `setTimeout` cannot. |
+      180  | `tabs` | Read each tab's URL, title, pinned/audible/active s
+           tate, and window for scoring; close tabs on confirm and recrea
+           te them on undo. |
+      181  | `notifications` | Show the "Undo" action-button notification
+           , the primary way undo works when the popup is closed. |
+      190 -| `downloads` | Best-effort detection of tabs with an in-progr
+          -ess download, per the never-suggest rule in §5. |             
+      182 +| `downloads` | Best-effort detection of tabs with an in-progr
+          +ess download, per the never-suggest rule in §4. |             
+      183  | `incognito: spanning` (manifest key) | Lets the shared backg
+           round service worker see incognito tabs at all — the user must
+            still separately grant "Allow in Incognito." |
+      184  
+      185  No host permissions (e.g. `<all_urls>`) are requested in v1.
+      186  
+      187  ---
+      188  
+      197 -## 11. Non-Functional Requirements                            
+      189 +## 10. Non-Functional Requirements                            
+      190  
+      191  - **Performance:** scoring 40+ tabs must feel instant. Achieve
+           d by pure-function, single-pass/single-sort scoring with no as
+           ync work or network calls in the hot path.
+      200 -- **Reliability/safety:** undo must work even if the popup is 
+          -closed. Achieved by persisting the undo snapshot to `chrome.st
+          -orage.local` and surfacing undo via `chrome.notifications` and
+          - the toolbar badge, independent of popup lifecycle (§8).      
+      192 +- **Reliability/safety:** undo must work even if the popup is 
+          +closed. Achieved by persisting the undo snapshot to `chrome.st
+          +orage.local` and surfacing undo via `chrome.notifications` and
+          + the toolbar badge, independent of popup lifecycle (§7).      
+      193  - **Usability:** the review flow should take seconds. Achieved
+            via an opt-out model (suggestions pre-selected by default), p
+           er-window and global select-all/none, and a single confirm act
+           ion.
+      194  
+      195  ---
+      196  
+      205 -## 12. Build Roadmap                                          
+      197 +## 11. Build Roadmap                                          
+      198  
+      199  1. **PRD + scaffold** — this document; remove stray leftover b
+           uild artifacts; scaffold the Vite + CRXJS + React + TypeScript
+            + Tailwind + Zustand + Zod + Vitest project with the manifest
+            and permissions above.
+      200  2. **Tab tracking** — background listeners maintain the tab me
+           tadata map; reconciliation on every service-worker start.
+      209 -3. **Scoring engine + tests** — pure functions per §6, fully u
+          -nit tested.                                                   
+      201 +3. **Scoring engine + tests** — pure functions per §5, fully u
+          +nit tested.                                                   
+      202  4. **Popup UI (non-destructive)** — review list wired to real 
+           data; "Clean Up" stubbed (no real close yet) until undo exists
+           .
+      203  5. **Undo system** — real close + snapshot/restore/expiry + no
+           tifications + badge + banner.
+      204  6. **Options page** — idle threshold, grace period, undo durat
+           ion, duplicate-detection toggle, incognito status.
+     ...
+      221  
+      222  ---
+      223  
+      232 -## 13. Known v1 Gaps                                          
+      224 +## 12. Known v1 Gaps                                          
+      225  
+      226  - No unsaved-form-input detection (would require a content scr
+           ipt + `<all_urls>`). Workaround: pin the tab.
+      227  - No upload-in-progress detection, for the same reason.
+      228  - Download-in-progress detection is best-effort only (URL/refe
+           rrer matching — Chrome's Downloads API has no tab ID).
+      229  - Undo after a full browser restart is best-effort — the wall-
+           clock expiry keeps advancing while Chrome is closed.
+      230  - Only one undo snapshot is tracked at a time.
+      231 +                                                              
+      232 +---                                                           
+      233 +                                                              
+      234 +## 13. Non-Goals (v1)                                         
+      235 +                                                              
+      236 +- Does not auto-close tabs under any circumstance.            
+      237 +- Does not detect unsaved form input (would require a content 
+          +script injected into every page — see §8.7).                  
+      238 +- Does not reliably detect file uploads in progress (same reas
+          +on).                                                          
+      239 +- Does not sync tab-tracking state across devices (local-devic
+          +e concept only).                                              
+      240 +- Does not do fuzzy/near-duplicate matching — only exact-URL d
+          +uplicates (see §5.3).                                         
+
+⏺ Done — "Non-Goals (v1)" is now §13 at the end of the file. I renumbered all
+  the sections in between (§3 through §13) and fixed every internal §
+  cross-reference to match, including one pre-existing wrong reference (the
+  duplicate-matching non-goal pointed at §6.2 "Idle score" instead of the
+  duplicate-detection subsection — now correctly points to §5.3).
+
+⏺ Session model claude-sonnet-5 could not be restored (not a model this 
+  version of Claude Code recognizes) — using the default model instead.
